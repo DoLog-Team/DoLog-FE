@@ -41,13 +41,15 @@ export function ArtworkDetailClient({
 	const hasArtist = authors.length > 0;
 	// 구매 주소는 BE가 대표 작가 프로필의 소통 주소를 purchaseChatUrl 로 내려준다 — 작품의 예전 purchaseUrl 은 쓰지 않는다
 	const purchaseUrl = data.showPurchaseButton ? (data.purchaseChatUrl ?? null) : null;
+	// 작품 소개가 없거나 공백뿐이면 탭과 섹션을 모두 숨김
+	const hasDescription = !!data.description?.trim();
 
 	const TABS = useMemo(() => {
-		const base = [{ id: "detail", label: "작품 소개" }];
+		const base = [...(hasDescription ? [{ id: "detail", label: "작품 소개" }] : [])];
 		if (hasArtist) base.push({ id: "artist", label: "작가 소개" });
 		if (data.relatedBts?.length) base.push({ id: "behind", label: "비하인드" });
 		return base;
-	}, [hasArtist, data.relatedBts]);
+	}, [hasDescription, hasArtist, data.relatedBts]);
 
 	const { activeTab, handleTabClick, sectionRefs } = useScrollSpy(
 		TABS.map((t) => t.id),
@@ -136,18 +138,20 @@ export function ArtworkDetailClient({
 			<InfoSection data={data} groupName={data.zoneName} />
 			<Divider />
 			<LocationSection locationImageUrl={data.locationMap} />
-			<section
-				data-section="detail"
-				ref={(el) => {
-					sectionRefs.detail.current = el;
-				}}
-			>
-				<DescriptionSection
-					content={data.description}
-					shortIntro={data.shortIntro}
-					title="작품 설명"
-				/>
-			</section>
+			{hasDescription && (
+				<section
+					data-section="detail"
+					ref={(el) => {
+						sectionRefs.detail.current = el;
+					}}
+				>
+					<DescriptionSection
+						content={data.description}
+						shortIntro={data.shortIntro}
+						title="작품 설명"
+					/>
+				</section>
+			)}
 			<YoutubeSection youtubeUrl={data.youtubeUrl} />
 			<PhotoSection
 				data={{ ...data, purchaseUrl }}
