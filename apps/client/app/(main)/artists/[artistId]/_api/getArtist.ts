@@ -21,7 +21,8 @@ export interface DologArtistArtwork {
 	artworkId: string;
 	title: string;
 	mainImg: string | null;
-	category?: string | null;
+	// 작품 카테고리 — 없으면 null
+	category: string | null;
 }
 
 export interface DologArtist {

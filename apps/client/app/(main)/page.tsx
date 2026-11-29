@@ -78,7 +78,8 @@ export default async function MainPage() {
 		title: a.title,
 		imageUrl: a.imageUrl,
 		author: a.artistName,
-		category: a.deptName,
+		// 카드의 카테고리 자리에는 학과명이 아닌 작품 카테고리
+		category: a.category,
 	}));
 
 	return (
