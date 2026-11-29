@@ -1,0 +1,236 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { DesktopContainer } from "@/components/common/DesktopContainer/DesktopContainer";
+import { Divider } from "@/components/common/Divider/Divider";
+import { FormHeader } from "@/components/common/FormHeader/FormHeader";
+import { Modal } from "@/components/common/Modal/Modal";
+import { UnsavedChangesModal } from "@/components/common/Modal/UnsavedChangesModal";
+import { useScrollSpy } from "@/components/common/ScrollTabBar/useScrollSpy";
+import { TabBar } from "@/components/common/TabBar/TabBar";
+import { useLeaveConfirm } from "@/lib/hooks/useLeaveConfirm";
+import {
+	createArtistSns,
+	deleteArtistSns,
+	type MyArtistProfileRequest,
+	updateArtistSns,
+	updateMyArtistProfile,
+} from "../_api/actions";
+import type { ArtistProfileForm, ArtistSnsLink } from "../_types";
+import { PROFILE_EDIT_TABS } from "./profileEditTabs";
+import { isProfileFormValid, isSnsRowEmpty, normalizeUrl } from "./profileValidation";
+import { ProfileBasicInfoSection } from "./sections/ProfileBasicInfoSection";
+import { ProfilePurchaseLinkSection } from "./sections/ProfilePurchaseLinkSection";
+import { ProfileSnsInfoSection } from "./sections/ProfileSnsInfoSection";
+
+export interface ProfileEditFormProps {
+	// 저장 후 이동할 두록 작가 상세에 사용
+	artistId: string;
+	// SNS 추가에 사용
+	profileId: string;
+	initialValue: ArtistProfileForm;
+	// 없으면 이전 화면으로
+	onBack?: () => void;
+}
+
+export const ProfileEditForm = ({
+	artistId,
+	profileId,
+	initialValue,
+	onBack,
+}: ProfileEditFormProps) => {
+	const router = useRouter();
+
+	// 현재 입력값과 마지막으로 저장된 값 — 비교해서 변경 여부를 판단한다
+	const [form, setForm] = useState(initialValue);
+	const [savedForm, setSavedForm] = useState(initialValue);
+	const handleChange = useCallback((patch: Partial<ArtistProfileForm>) => {
+		setForm((prev) => ({ ...prev, ...patch }));
+	}, []);
+
+	// 네비게이션 : 변경 내용이 있을 때만 활성
+	const isDirty = toComparable(form) !== toComparable(savedForm);
+	// 형식 오류는 저장을 시도한 뒤부터 보여준다 (입력 도중에는 형식이 맞지 않으므로)
+	const [showErrors, setShowErrors] = useState(false);
+
+	const [isSaving, setIsSaving] = useState(false);
+	const [isSaveFailed, setIsSaveFailed] = useState(false);
+
+	const goBack = onBack ?? (() => router.back());
+
+	// 저장에 성공하면 true — 변경 내용 확인 모달의 "저장하기"가 저장 후 이동할 때 쓴다
+	const save = async () => {
+		if (isSaving || !isDirty) return false;
+		if (!isProfileFormValid(form)) {
+			setShowErrors(true);
+			return false;
+		}
+
+		setIsSaving(true);
+		try {
+			await updateMyArtistProfile(toProfileRequest(form, savedForm), form.profileImageFile);
+			const sns = await saveSnsChanges(profileId, savedForm.sns, form.sns);
+
+			const nextForm = { ...form, profileImageFile: null, sns };
+			setForm(nextForm);
+			setSavedForm(nextForm);
+			setShowErrors(false);
+			router.refresh();
+			return true;
+		} catch {
+			setIsSaveFailed(true);
+			return false;
+		} finally {
+			setIsSaving(false);
+		}
+	};
+
+	// 저장 후 저장한 내용과 관련된 두록 작가 상세로 이동한다 (Figma 공통 저장 버튼 명세: 나의 프로필 → 두록 작가 상세)
+	// 단 마이페이지에서 들어왔으면(?from=mypage) 마이페이지로 돌아간다 — 마이페이지는 no-store 조회라 바뀐 내용이 바로 보인다
+	// 뒤로가기로 수정 화면에 다시 오지 않도록 replace
+	const searchParams = useSearchParams();
+	const isFromMyPage = searchParams.get("from") === "mypage";
+	const handleSave = async () => {
+		const saved = await save();
+		if (saved) router.replace(isFromMyPage ? "/artist-admin" : `/artists/${artistId}`);
+	};
+
+	const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeaveAndSave } = useLeaveConfirm(
+		isDirty,
+		save,
+		goBack,
+	);
+
+	const formSections = [
+		{
+			id: "basic",
+			className: "pb-7",
+			render: () => (
+				<ProfileBasicInfoSection value={form} onChange={handleChange} showErrors={showErrors} />
+			),
+		},
+		{
+			id: "sns",
+			className: "pb-7 pt-7",
+			render: () => (
+				<ProfileSnsInfoSection value={form} onChange={handleChange} showErrors={showErrors} />
+			),
+		},
+		{
+			id: "purchase",
+			className: "pb-7 pt-7",
+			render: () => (
+				<ProfilePurchaseLinkSection value={form} onChange={handleChange} showErrors={showErrors} />
+			),
+		},
+	];
+
+	const tabIds = useMemo(() => PROFILE_EDIT_TABS.map((tab) => tab.id), []);
+	const { activeTab, handleTabClick, sectionRefs } = useScrollSpy(tabIds, 120);
+
+	// 다른 화면(작품 등록 폼)에서 ?tab=purchase 로 넘어오면 해당 섹션으로 바로 스크롤한다
+	// biome-ignore lint/correctness/useExhaustiveDependencies: 처음 진입했을 때 한 번만 스크롤해야 함 — handleTabClick을 의존성에 넣으면 리렌더마다 다시 스크롤됨
+	useEffect(() => {
+		const tab = searchParams.get("tab");
+		if (tab && tabIds.includes(tab)) handleTabClick(tab);
+	}, [searchParams, tabIds]);
+
+	return (
+		<DesktopContainer>
+			<div className="sticky top-0 z-10 bg-bg-normal">
+				<FormHeader
+					title="프로필 정보 수정"
+					lastSavedAt=""
+					saveLabel="저장"
+					saveDisabled={!isDirty || isSaving}
+					tempSaveDisabled={isSaving}
+					onTempSave={handleSave}
+					onBack={handleBack}
+				/>
+				<TabBar tabs={PROFILE_EDIT_TABS} activeTab={activeTab} onTabClick={handleTabClick} />
+			</div>
+
+			<div className="py-7">
+				{formSections.map((section, index) => (
+					<Fragment key={section.id}>
+						<section
+							className={section.className}
+							ref={(el) => {
+								sectionRefs[section.id].current = el;
+							}}
+						>
+							{section.render()}
+						</section>
+
+						{index < formSections.length - 1 && (
+							<Divider thickness="thin" fullBleed={true} spacing="md" />
+						)}
+					</Fragment>
+				))}
+			</div>
+			<Modal
+				open={isSaveFailed}
+				onOpenChange={setIsSaveFailed}
+				title="저장에 실패했어요."
+				description="잠시 뒤 다시 시도해주세요."
+				showCloseButton
+				actions={[{ text: "확인", variant: "assistive", onClick: () => setIsSaveFailed(false) }]}
+			/>
+			<UnsavedChangesModal
+				open={isLeaveModalOpen}
+				onOpenChange={setIsLeaveModalOpen}
+				onDiscard={goBack}
+				onSave={handleLeaveAndSave}
+				isSaving={isSaving}
+			/>
+		</DesktopContainer>
+	);
+};
+
+// 변경 여부 비교용 — 화면용 행 key 와 파일 객체는 빼고 비교한다 (새 파일은 미리보기 주소가 바뀌어 잡힌다)
+const toComparable = ({ profileImageFile: _file, sns, ...rest }: ArtistProfileForm) =>
+	JSON.stringify({ ...rest, sns: sns.map(({ snsId, label, url }) => ({ snsId, label, url })) });
+
+// 국문 성명·이메일은 빈 문자열로 보내면 지워진다
+// 이미지는 새 파일 없이 저장된 이미지를 뺐을 때만 삭제 플래그를 보낸다
+const toProfileRequest = (
+	form: ArtistProfileForm,
+	savedForm: ArtistProfileForm,
+): MyArtistProfileRequest => ({
+	nameKo: form.nameKo.trim(),
+	nameEn: form.nameEn.trim(),
+	bio: form.bio,
+	email: form.emailLocal && form.emailDomain ? `${form.emailLocal}@${form.emailDomain}` : "",
+	purchaseContactUrl: normalizeUrl(form.purchaseUrl),
+	deleteProfileImg: Boolean(savedForm.profileImage) && !form.profileImage,
+});
+
+// SNS 는 행 단위 API 라 저장된 목록과 비교해 삭제·수정·추가를 보낸다 — 빈 행은 버리고, 새 행에는 받은 snsId 를 붙여 돌려준다
+const saveSnsChanges = async (
+	profileId: string,
+	savedRows: ArtistSnsLink[],
+	rows: ArtistSnsLink[],
+): Promise<ArtistSnsLink[]> => {
+	const nextRows = rows
+		.filter((row) => !isSnsRowEmpty(row))
+		.map((row) => ({ ...row, label: row.label.trim(), url: row.url.trim() }));
+	const keptSnsIds = new Set(nextRows.map((row) => row.snsId));
+
+	const deletions = savedRows
+		.filter((row) => row.snsId && !keptSnsIds.has(row.snsId))
+		.map((row) => deleteArtistSns(row.snsId as string));
+
+	const upserts = nextRows.map(async (row) => {
+		const body = { platformName: row.label, url: row.url };
+		if (!row.snsId) return { ...row, snsId: await createArtistSns(profileId, body) };
+
+		const saved = savedRows.find((savedRow) => savedRow.snsId === row.snsId);
+		if (saved?.label !== row.label || saved?.url !== row.url)
+			await updateArtistSns(row.snsId, body);
+		return row;
+	});
+
+	const [, savedNextRows] = await Promise.all([Promise.all(deletions), Promise.all(upserts)]);
+	return savedNextRows;
+};

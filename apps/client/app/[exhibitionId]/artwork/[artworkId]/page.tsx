@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 // import { MOCK_ARTWORK_DETAIL } from "@/app/[exhibitionId]/artwork/_mocks/artworkDetail";
 import { getArtworkDetail } from "@/lib/api/artwork";
+import { getArtworkInfoLines } from "@/lib/utils/artworkInfo";
+import { VISITOR_COOKIE } from "@/lib/visitor";
 import { resolveExhibitionId } from "../../_api/resolveExhibitionId";
 import { Header } from "../../_components/Header";
 import { NotFound } from "../../_components/NotFound";
@@ -17,7 +20,7 @@ export async function generateMetadata({ params }: ArtworkDetailPageProps): Prom
 
 	const artistName = data?.participants.map((p) => p.nameKo).join(", ");
 	const title = [artistName, data?.title].filter(Boolean).join(" | ") || undefined;
-	const description = [data?.material, data?.size].filter(Boolean).join(" | ") || undefined;
+	const description = data ? getArtworkInfoLines(data).join(" | ") || undefined : undefined;
 
 	return {
 		title,
@@ -43,7 +46,9 @@ export default async function ArtworkDetailPage({ params }: ArtworkDetailPagePro
 		);
 	}
 
-	const data = await getArtworkDetail(uuid, artworkId);
+	// 방문자 ID 를 같이 보내야 내가 누른 좋아요(liked)가 처음부터 맞게 보인다
+	const visitorId = (await cookies()).get(VISITOR_COOKIE)?.value;
+	const data = await getArtworkDetail(uuid, artworkId, visitorId);
 
 	if (!data) {
 		return (
@@ -54,12 +59,5 @@ export default async function ArtworkDetailPage({ params }: ArtworkDetailPagePro
 		);
 	}
 
-	// 특정 전시에서만 작가 역할 영역 숨김 처리 [동국대 서양화과, 동국대 한국화]
-	const HIDE_ARTIST_ROLE_EXHIBITION_IDS = new Set([
-		"5918413e-3bb4-4237-ae4d-c55d8f025f34",
-		"802d25fc-2ae9-4b7a-b174-63bffe0d9c96",
-	]);
-	const hideArtistRole = HIDE_ARTIST_ROLE_EXHIBITION_IDS.has(uuid);
-
-	return <ArtworkDetailClient data={data} hideArtistRole={hideArtistRole} />;
+	return <ArtworkDetailClient artworkId={artworkId} data={data} />;
 }

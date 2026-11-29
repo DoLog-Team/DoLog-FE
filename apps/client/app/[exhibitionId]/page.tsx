@@ -1,11 +1,11 @@
-import { buttonVariants } from "components";
 import Image from "next/image";
+import { buttonVariants } from "@/components/common/Button/Button.styles";
 import { DesktopContainer } from "@/components/common/DesktopContainer/DesktopContainer";
 import { Divider } from "@/components/common/Divider/Divider";
 import { EmptyImageFallback } from "@/components/common/EmptyImageFallback/EmptyImageFallback";
 import { SectionTimeTracker } from "@/components/common/SectionTimeTracker";
 import { TrackedLink } from "@/components/common/TrackedLink";
-import { getExhibitionDetail, getExhibitionHost, getHostSns } from "@/lib/api/exhibition";
+import { getExhibitionDetailResult, getExhibitionHost, getHostSns } from "@/lib/api/exhibition";
 import { resolveExhibitionId } from "./_api/resolveExhibitionId";
 import { ExhibitionDetailSection } from "./_components/ExhibitionDetailSection";
 import { ExhibitionHostSection } from "./_components/ExhibitionHostSection";
@@ -33,8 +33,8 @@ export default async function ExhibitionDetailPage({ params }: ExhibitionDetailP
 		);
 	}
 
-	const [exhibition, host, sns] = await Promise.all([
-		getExhibitionDetail(uuid),
+	const [{ exhibition, isPrivate }, host, sns] = await Promise.all([
+		getExhibitionDetailResult(uuid),
 		getExhibitionHost(uuid),
 		getHostSns(uuid),
 	]);
@@ -43,7 +43,7 @@ export default async function ExhibitionDetailPage({ params }: ExhibitionDetailP
 		return (
 			<main className="flex flex-1 flex-col">
 				<Header variant="back" />
-				<NotFound message="전시를 찾을 수 없습니다." />
+				<NotFound message={isPrivate ? "비공개 전시회입니다." : "전시를 찾을 수 없습니다."} />
 			</main>
 		);
 	}
@@ -62,13 +62,16 @@ export default async function ExhibitionDetailPage({ params }: ExhibitionDetailP
 		image: exhibitionData.exhibitionImg,
 		eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
 		eventStatus: "https://schema.org/EventScheduled",
-		location: {
-			"@type": "Place",
-			address: {
-				"@type": "PostalAddress",
-				streetAddress: exhibitionData.location.address,
+
+		...(exhibitionData.location && {
+			location: {
+				"@type": "Place",
+				address: {
+					"@type": "PostalAddress",
+					streetAddress: exhibitionData.location.address,
+				},
 			},
-		},
+		}),
 		organizer: {
 			"@type": "Organization",
 			name: `${exhibitionData.univName} ${exhibitionData.deptName}`,
@@ -135,8 +138,9 @@ export default async function ExhibitionDetailPage({ params }: ExhibitionDetailP
 			</DesktopContainer>
 			<Divider />
 			<DesktopContainer>
-				{/* 장소 */}
-				<ExhibitionLocationSection location={exhibitionData.location} />
+				{exhibitionData.location && (
+					<ExhibitionLocationSection location={exhibitionData.location} />
+				)}
 				{/* 주최 기관 */}
 				{hostData && <ExhibitionHostSection hostInfo={hostData} sns={snsData} />}
 			</DesktopContainer>

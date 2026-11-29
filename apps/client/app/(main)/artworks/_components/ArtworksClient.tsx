@@ -14,10 +14,9 @@ import { EXHIBITION_TYPE_LABEL } from "@/lib/constants/exhibition";
 
 interface ArtworksClientProps {
 	artworks: CardItem[];
-	slugMap?: Record<string, string>;
 }
 
-export default function ArtworksClient({ artworks, slugMap }: ArtworksClientProps) {
+export default function ArtworksClient({ artworks }: ArtworksClientProps) {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedUniv, setSelectedUniv] = useState<string | null>(null);
 	const [selectedDept, setSelectedDept] = useState<string | null>(null);
@@ -41,12 +40,15 @@ export default function ArtworksClient({ artworks, slugMap }: ArtworksClientProp
 		const matchType = !selectedType || typeLabel === selectedType;
 		const q = searchQuery.toLowerCase();
 		const matchSearch =
-			!searchQuery || item.title.toLowerCase().includes(q) || item.author.toLowerCase().includes(q);
+			!searchQuery ||
+			item.title.toLowerCase().includes(q) ||
+			(item.author ?? "").toLowerCase().includes(q);
 		return matchUniv && matchDept && matchType && matchSearch;
 	});
 
 	return (
-		<div className="flex flex-col min-h-screen">
+		// shrink-0: 부모 flex 안에서 화면 높이로 줄어들면 sticky 헤더·필터가 스크롤과 함께 밀려 올라간다
+		<div className="flex flex-col min-h-screen shrink-0">
 			<PageTracker pageName="artworks_list" />
 			<CollapsingHeader
 				title="전체 작품"
@@ -91,10 +93,7 @@ export default function ArtworksClient({ artworks, slugMap }: ArtworksClientProp
 					{filtered.length > 0 ? (
 						<CardGrid
 							items={filtered}
-							getHref={(item) => {
-								const slug = slugMap?.[String(item.id)];
-								return slug ? `/${slug}/artwork/${item.id}` : "#";
-							}}
+							getHref={(item) => `/artworks/${item.id}`}
 							onItemClick={(item) =>
 								track("Artwork Card Clicked", {
 									artwork_id: item.id,

@@ -1,11 +1,11 @@
 "use client";
 
-import { Button } from "components";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
+import { Button } from "@/components/common/Button/Button";
 import { CardGrid } from "@/components/common/Card/CardGrid";
 import { LinkCard } from "@/components/common/Card/LinkCard/LinkCard";
 import { ProfileCard } from "@/components/common/Card/ProfileCard/ProfileCard";
@@ -31,7 +31,7 @@ interface BtsDetailClientProps {
 
 export function BtsDetailClient({ btsItem, exhibitionId }: BtsDetailClientProps) {
 	const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
-	const { activeTab, handleTabClick, sectionRefs } = useScrollSpy(["artist", "related"]);
+	const { activeTab, handleTabClick, sectionRefs } = useScrollSpy(["artist", "related"], 44, 68);
 	const hasLink = btsItem.linkLabel && btsItem.linkUrl;
 
 	const setArtistRef = (el: HTMLElement | null) => {
@@ -92,12 +92,12 @@ export function BtsDetailClient({ btsItem, exhibitionId }: BtsDetailClientProps)
 							actions={[
 								{
 									text: "되돌리기",
-									variant: "secondary",
+									variant: "assistive",
 									onClick: () => setIsLinkModalOpen(false),
 								},
 								{
 									text: "이동하기",
-									variant: "primary",
+									variant: "cta",
 									onClick: () => {
 										window.open(btsItem.linkUrl ?? "", "_blank", "noopener,noreferrer");
 										setIsLinkModalOpen(false);

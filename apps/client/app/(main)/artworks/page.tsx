@@ -18,14 +18,12 @@ export default async function ArtworksPage() {
 		title: a.title,
 		imageUrl: a.imageUrl,
 		author: a.artistName,
-		category: exhibitionMap[a.exhibitionId]?.deptName ?? a.category,
+		category: a.category,
 		exhibitionTitle: a.exhibitionTitle,
 		univName: exhibitionMap[a.exhibitionId]?.univName,
 		deptName: exhibitionMap[a.exhibitionId]?.deptName,
 		exhibitionType: exhibitionMap[a.exhibitionId]?.exhibitionType ?? undefined,
 	}));
 
-	const slugMap = Object.fromEntries(artworks.map((a) => [a.id, a.slug]));
-
-	return <ArtworksClient artworks={displayArtworks} slugMap={slugMap} />;
+	return <ArtworksClient artworks={displayArtworks} />;
 }

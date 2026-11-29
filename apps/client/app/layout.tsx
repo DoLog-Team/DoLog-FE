@@ -1,9 +1,7 @@
 import "./globals.css";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { MaintenanceNotice } from "@/components/common/MaintenanceNotice/MaintenanceNotice";
 import { getMaintenanceWindow } from "@/lib/maintenance/getMaintenanceWindow";
-import { AmplitudeProvider } from "@/providers/amplitude-provider";
 
 // Netlify의 Next.js 빌드 플러그인이 아직 Next 16 미들웨어 번들링을 지원하지 않아
 // (middleware.ts/proxy.ts 둘 다 Edge Function 생성 단계에서 실패) 임시로 루트 레이아웃에서 점검 여부를 체크한다.
@@ -62,23 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 	return (
 		<html lang="ko" suppressHydrationWarning>
-			<body className="flex justify-center">
-				{process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
-					<GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
-				)}
-				<AmplitudeProvider>
-					<main
-						className="
-						w-full
-						min-h-dvh
-						relative
-						flex flex-col
-						"
-					>
-						{children}
-					</main>
-				</AmplitudeProvider>
-			</body>
+			<body className="flex justify-center">{children}</body>
 		</html>
 	);
 }
