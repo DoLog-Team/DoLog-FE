@@ -22,3 +22,5 @@ Thumbs.db
 # IDE 관련
 .vscode/
 .idea/
+
+info/
