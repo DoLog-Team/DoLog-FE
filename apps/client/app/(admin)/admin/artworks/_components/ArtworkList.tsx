@@ -92,7 +92,8 @@ export const ArtworkList = ({
 		{ header: "작가명", width: "14%", cell: (artwork) => artwork.artistName },
 		{ header: "그룹", width: "14%", cell: (artwork) => artwork.group ?? "X" },
 		{ header: "공개 여부", width: "14%", cell: (artwork) => artwork.visibility },
-		...(mode === "all"
+		// 공개 여부와 헷갈리지 않게, 플랜 한도 초과로 미노출된 작품이 있을 때만 보인다
+		...(mode === "all" && exceededCount > 0
 			? [
 					{
 						header: "노출 여부",
