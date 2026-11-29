@@ -10,9 +10,9 @@ export interface MaintenanceNoticeProps {
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 const formatDateTime = (iso: string) => {
-	const d = new Date(iso);
+	const kst = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000);
 	const pad = (n: number) => String(n).padStart(2, "0");
-	return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}(${WEEKDAYS[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+	return `${kst.getUTCFullYear()}.${pad(kst.getUTCMonth() + 1)}.${pad(kst.getUTCDate())}(${WEEKDAYS[kst.getUTCDay()]}) ${pad(kst.getUTCHours())}:${pad(kst.getUTCMinutes())}`;
 };
 
 export function MaintenanceNotice({ startAt, endAt }: MaintenanceNoticeProps) {
