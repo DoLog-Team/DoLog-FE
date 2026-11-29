@@ -1,5 +1,15 @@
+import type { Metadata } from "next";
 import { MaintenanceNotice } from "@/components/common/MaintenanceNotice/MaintenanceNotice";
 
-export default function MaintenancePage() {
-	return <MaintenanceNotice startAt="2026-11-20T14:00:00" endAt="2026-11-20T17:00:00" />;
+export const metadata: Metadata = {
+	robots: { index: false, follow: false },
+};
+
+interface MaintenancePageProps {
+	searchParams: Promise<{ startAt?: string; endAt?: string }>;
+}
+
+export default async function MaintenancePage({ searchParams }: MaintenancePageProps) {
+	const { startAt, endAt } = await searchParams;
+	return <MaintenanceNotice startAt={startAt ?? null} endAt={endAt ?? null} />;
 }
