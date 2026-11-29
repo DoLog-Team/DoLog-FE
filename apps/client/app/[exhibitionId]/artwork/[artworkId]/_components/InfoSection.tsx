@@ -1,52 +1,44 @@
 import { Chip } from "@/components/common/Chip/Chip";
 import { DesktopContainer } from "@/components/common/DesktopContainer/DesktopContainer";
-import RowList from "@/components/common/RowList/RowList";
 import { Title } from "@/components/common/Title/Title";
 import type { ArtworkDetail } from "@/lib/api/artwork";
+import { getArtworkInfoLines } from "@/lib/utils/artworkInfo";
 
 /**
+ * 그룹 또는 카테고리 칩
  * 작품 제목 (title)
- * 카테고리 (category)
- * 작품 재료 (materials) : 선택값
- * 작품 크기 (size) : 선택값
- * 작가 (authors)
+ * 제작 연도, 재료 / 크기 : 선택값
+ * 작가·역할 행은 변경된 작품 UI(Figma)에 따라 두록·전시 모두 노출하지 않는다
  */
 
 interface InfoSectionProps {
 	data: ArtworkDetail;
-	hideArtistRole?: boolean;
+	groupName?: string | null;
 }
 
-// RowList를 위한 작가정보 map
-export const InfoSection = ({ data, hideArtistRole }: InfoSectionProps) => {
-	const chipLabel = data.category || data.zoneName;
-	const categories = chipLabel ? [chipLabel] : [];
-	const artistRows = data.participants.map((participant) => ({
-		label: participant.nameKo,
-		value: participant.role,
-	}));
+export const InfoSection = ({ data, groupName }: InfoSectionProps) => {
+	const topLabel = groupName !== undefined ? groupName : data.category;
+	const categories = topLabel ? [topLabel] : [];
+	const lines = getArtworkInfoLines(data);
 
 	return (
-		<section className="flex flex-col pb-6">
+		<section className="flex flex-col pb-6 min-[721px]:pb-7">
 			<DesktopContainer>
-				<div className="mt-8 mb-5">
+				<div className="mt-8">
 					{categories.map((cat) => (
-						<Chip key={cat} label={cat} type="assistive" selected={true} className="mb-2" />
+						<Chip key={cat} label={cat} type="assistive" selected={true} className="mb-2.5" />
 					))}
-					<Title title={data.title} margin="none" className="break-all" />
-
-					{/* 작품 재료, 작품 사이즈 - 선택값 */}
-					{(data.material || data.size) && (
-						<p className="text-body1 mt-1 whitespace-pre-line">
-							{[data.material, data.size].filter(Boolean).join(" | ")}
-						</p>
+					<Title title={data.title} margin="none" className="text-title1 break-all" />
+					{lines.length > 0 && (
+						<div className="mt-6">
+							{lines.map((line) => (
+								<p key={line} className="text-body1 whitespace-pre-line">
+									{line}
+								</p>
+							))}
+						</div>
 					)}
 				</div>
-				{!hideArtistRole && (
-					<div className="mt-2.5">
-						<RowList rows={artistRows} />
-					</div>
-				)}
 			</DesktopContainer>
 		</section>
 	);

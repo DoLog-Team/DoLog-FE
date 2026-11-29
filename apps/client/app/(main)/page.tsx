@@ -1,11 +1,12 @@
-import { buttonVariants } from "components";
 import type { Metadata } from "next";
+import { buttonVariants } from "@/components/common/Button/Button.styles";
 import { DesktopContainer } from "@/components/common/DesktopContainer/DesktopContainer";
 import { Divider } from "@/components/common/Divider/Divider";
 import MainFooter from "@/components/common/Footer/MainFooter";
 import { PageTracker } from "@/components/common/PageTracker";
 import { Title } from "@/components/common/Title/Title";
 import { TrackedLink } from "@/components/common/TrackedLink";
+import { WelcomeModal } from "@/components/common/WelcomeModal/WelcomeModal";
 import { getMainArtworks } from "@/lib/api/artwork";
 import { getBanners, getExhibitions, getMainExhibitions } from "@/lib/api/exhibition";
 import Banner from "./_components/Banner";
@@ -77,9 +78,9 @@ export default async function MainPage() {
 		title: a.title,
 		imageUrl: a.imageUrl,
 		author: a.artistName,
-		category: a.deptName,
+		// 카드의 카테고리 자리에는 학과명이 아닌 작품 카테고리
+		category: a.category,
 	}));
-	const artworkSlugMap = Object.fromEntries(mainArtworks.map((a) => [a.id, a.slug]));
 
 	return (
 		<div className="flex flex-col">
@@ -92,7 +93,10 @@ export default async function MainPage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
 			/>
 			<PageTracker pageName="main" />
-			<Header />
+			{/* 스크롤해도 헤더를 상단에 고정 */}
+			<div className="sticky top-0 z-10 bg-normal">
+				<Header />
+			</div>
 			{/* <Banner banners={displayBanners} /> */}
 
 			<DesktopContainer>
@@ -130,10 +134,11 @@ export default async function MainPage() {
 					artworks={{
 						작품: allArtworks,
 					}}
-					slugMap={artworkSlugMap}
 				/>
 			</DesktopContainer>
 			<MainFooter />
+			{/* 작가 회원가입(약관 동의) 직후 한 번만 뜬다 */}
+			<WelcomeModal />
 		</div>
 	);
 }

@@ -6,6 +6,7 @@ import { getBtsList } from "@/lib/api/bts";
 import { getExhibitionDetail, getExhibitions } from "@/lib/api/exhibition";
 import { getExhibitionFooter } from "@/lib/api/layout";
 import { EXHIBITION_TYPE_LABEL } from "@/lib/constants/exhibition";
+import { ClientShell } from "@/providers/client-shell";
 import { ThemeProvider } from "@/providers/theme-providers";
 import { getExhibitionCustom } from "./_api/getExhibitionCustom";
 import { getExhibitionMeta } from "./_api/getExhibitionMeta";
@@ -69,6 +70,8 @@ export async function generateMetadata({
 	};
 }
 
+export const revalidate = 60;
+
 export default async function ExhibitionLayout({
 	children,
 	params,
@@ -94,6 +97,11 @@ export default async function ExhibitionLayout({
 		}),
 	};
 
+	const avatarIcon = custom?.btn_text ?? undefined;
+	const avatarBg = custom?.btn_text
+		? `color-mix(in srgb, ${custom.btn_text} 10%, transparent)`
+		: undefined;
+
 	const [footer, btsList] = await Promise.all([
 		uuid ? getExhibitionFooter(uuid) : null,
 		uuid ? getBtsList(uuid) : null,
@@ -105,45 +113,51 @@ export default async function ExhibitionLayout({
 		...(config.btnText && { "--btn-text": config.btnText }),
 		...(config.ctaBg && { "--cta-bg": config.ctaBg }),
 		...(config.ctaText && { "--cta-text": config.ctaText }),
+		...(avatarBg && { "--avatar-bg": avatarBg }),
+		...(avatarIcon && { "--avatar-icon": avatarIcon }),
 	} as React.CSSProperties;
 
 	return (
-		<ExhibitionProvider
-			slug={exhibition?.slug ?? exhibitionId}
-			logoImg={custom?.logo_img ?? ""}
-			hasBts={hasBts}
-		>
-			<ThemeProvider
-				attribute="class"
-				forcedTheme={config.themeMode}
-				enableColorScheme={true}
-				colors={{
-					btnBg: config.btnBg,
-					btnText: config.btnText,
-					ctaBg: config.ctaBg,
-					ctaText: config.ctaText,
-				}}
+		<ClientShell>
+			<ExhibitionProvider
+				slug={exhibition?.slug ?? exhibitionId}
+				logoImg={custom?.logo_img ?? ""}
+				hasBts={hasBts}
 			>
-				<div className="bg-normal text-strong min-h-dvh flex flex-col" style={colorVars}>
-					<ExhibitionPageTracker />
-					<div className="flex-1 flex flex-col w-full">{children}</div>
+				<ThemeProvider
+					attribute="class"
+					forcedTheme={config.themeMode}
+					enableColorScheme={true}
+					colors={{
+						btnBg: config.btnBg,
+						btnText: config.btnText,
+						ctaBg: config.ctaBg,
+						ctaText: config.ctaText,
+						avatarBg,
+						avatarIcon,
+					}}
+				>
+					<div className="bg-normal text-strong min-h-dvh flex flex-col" style={colorVars}>
+						<ExhibitionPageTracker />
+						<div className="flex-1 flex flex-col w-full">{children}</div>
 
-					{footer ? (
-						<SchoolFooter
-							title={footer.title}
-							department={footer.department}
-							address={footer.address ?? ""}
-							univ_name={footer.univ_name ?? ""}
-							detail_location={footer.detail_location ?? ""}
-							email={footer.email}
-							copyright={footer.copyright ?? ""}
-						/>
-					) : (
-						<MainFooter />
-					)}
-					<TabBarSpacer />
-				</div>
-			</ThemeProvider>
-		</ExhibitionProvider>
+						{footer ? (
+							<SchoolFooter
+								title={footer.title}
+								department={footer.department}
+								address={footer.address ?? ""}
+								univ_name={footer.univ_name ?? ""}
+								detail_location={footer.detail_location ?? ""}
+								email={footer.email}
+								copyright={footer.copyright ?? ""}
+							/>
+						) : (
+							<MainFooter />
+						)}
+						<TabBarSpacer />
+					</div>
+				</ThemeProvider>
+			</ExhibitionProvider>
+		</ClientShell>
 	);
 }

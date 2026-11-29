@@ -23,13 +23,16 @@ interface FilteredZone {
 
 interface ArtworkListSectionProps {
 	sectionRefs: Record<string, React.RefObject<HTMLElement | null>>;
+	// 탭 이동 위치 계산용 (검색바·필터 고정 영역)
+	stickyRef?: React.Ref<HTMLDivElement>;
 	zones: FilteredZone[];
 	searchQuery: string;
 	onSearchChange: (value: string) => void;
 	categories: string[];
 	selected: string;
 	onSelect: (value: string) => void;
-	hideFilter?: boolean;
+	showFilter?: boolean;
+	hideZoneName?: boolean;
 }
 
 const toCardItem = (artwork: ArtworkListItem): CardItem => ({
@@ -69,13 +72,15 @@ const ViewToggle = ({
 
 export function ArtworkListSection({
 	sectionRefs,
+	stickyRef,
 	zones,
 	searchQuery,
 	onSearchChange,
 	categories,
 	selected,
 	onSelect,
-	hideFilter,
+	showFilter,
+	hideZoneName,
 }: ArtworkListSectionProps) {
 	const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
@@ -89,20 +94,22 @@ export function ArtworkListSection({
 	}, []);
 
 	const { ref: titleRef, isVisible: isTitleVisible } = useIntersectionObserver();
-	const isMultiZone = zones.length > 1;
 
 	return (
 		<section className="flex flex-col">
 			<DesktopContainer>
 				<div ref={titleRef} className="flex justify-between items-center">
-					<Title title="작품 목록" />
+					<Title title="작품 목록" className="min-[721px]:mb-0" />
 					<div className="min-[721px]:hidden">
 						<ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
 					</div>
 				</div>
 			</DesktopContainer>
 
-			<div className="sticky top-11 bg-normal z-10 pb-2">
+			<div
+				ref={stickyRef}
+				className="sticky top-11 min-[721px]:top-17 bg-normal z-10 pb-2 min-[721px]:pt-3"
+			>
 				<DesktopContainer>
 					<SearchBar
 						placeholder="작품명, 작가명을 검색하세요"
@@ -112,7 +119,7 @@ export function ArtworkListSection({
 					/>
 					<div className="flex items-center">
 						{/* 서버가 내려준 카테고리가 없으면("전체"뿐이면) 필터를 숨긴다 */}
-						{!hideFilter && categories.length > 1 && (
+						{showFilter && categories.length > 1 && (
 							<Filter
 								categories={categories}
 								selected={selected}
@@ -136,7 +143,7 @@ export function ArtworkListSection({
 					{zones.length === 0 ? (
 						<EmptyState
 							searchQuery={searchQuery || undefined}
-							message={"선택한 카테고리에 해당되는\n작품이 없어요"}
+							message={showFilter ? "선택한 카테고리에 해당되는\n작품이 없어요" : undefined}
 							className="w-full pb-16 pt-10 px-2.5"
 						/>
 					) : (
@@ -152,7 +159,6 @@ export function ArtworkListSection({
 							return (
 								<div
 									key={zone.zoneName}
-									className={!isMultiZone ? "pt-4" : ""}
 									ref={(el) => {
 										if (sectionRefs[zone.zoneName]) {
 											(
@@ -161,8 +167,8 @@ export function ArtworkListSection({
 										}
 									}}
 								>
-									{isMultiZone && <Title title={zone.zoneName} />}
-									{isMultiZone && zone.description && (
+									{!hideZoneName && <Title title={zone.zoneName} />}
+									{zone.description && (
 										<p className="text-body2 text-light mb-4 whitespace-pre-wrap">
 											{zone.description}
 										</p>

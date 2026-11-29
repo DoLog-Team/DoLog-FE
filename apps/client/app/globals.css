@@ -1,11 +1,9 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@import "../../../packages/components/src/theme.css";
-
 @font-face {
   font-family: "Pretendard";
-  src: url("../../../packages/components/src/fonts/PretendardVariable.woff2")
+  src: url("/fonts/PretendardVariable.woff2")
     format("woff2-variations");
   font-weight: 45 920;
   font-style: normal;
@@ -13,6 +11,76 @@
 }
 
 @theme {
+  --font-pretendard: "Pretendard", system-ui, sans-serif;
+
+  --text-head1: 24px;
+  --text-head1--line-height: 36px;
+  --text-head1--font-weight: 600;
+  --text-head1--letter-spacing: -0.02em;
+
+  --text-head2: 22px;
+  --text-head2--line-height: 32px;
+  --text-head2--font-weight: 600;
+  --text-head2--letter-spacing: -0.01em;
+
+  --text-head3: 19px;
+  --text-head3--line-height: 28px;
+  --text-head3--font-weight: 600;
+  --text-head3--letter-spacing: -0.01em;
+
+  /* 화면 크기와 상관없이 큰 글자 (피그마 Head 1 데스크탑 값) — 반응형 제목은 아래 @utility text-title1 · text-title2 */
+  --text-display: 32px;
+  --text-display--line-height: 42px;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-body1: 16px;
+  --text-body1--line-height: 24px;
+  --text-body1--letter-spacing: -0.01em;
+
+  --text-body1-bold: 16px;
+  --text-body1-bold--line-height: 24px;
+  --text-body1-bold--font-weight: 500;
+  --text-body1-bold--letter-spacing: -0.01em;
+
+  --text-body2: 14px;
+  --text-body2--line-height: 20px;
+  --text-body2--letter-spacing: -0.01em;
+
+  --text-body2-bold: 14px;
+  --text-body2-bold--line-height: 20px;
+  --text-body2-bold--font-weight: 500;
+  --text-body2-bold--letter-spacing: -0.01em;
+
+  --text-body3: 12px;
+  --text-body3--line-height: 16px;
+  --text-body3--letter-spacing: -0.01em;
+
+  --text-body3-bold: 12px;
+  --text-body3-bold--line-height: 16px;
+  --text-body3-bold--font-weight: 500;
+  --text-body3-bold--letter-spacing: -0.01em;
+
+  --text-body4-bold: 13px;
+  --text-body4-bold--line-height: 16px;
+  --text-body4-bold--font-weight: 500;
+  --text-body4-bold--letter-spacing: -0.13px;
+
+  --text-element1: 16px;
+  --text-element1--line-height: 24px;
+  --text-element1--font-weight: 600;
+  --text-element1--letter-spacing: -0.01em;
+
+  --text-element2: 14px;
+  --text-element2--line-height: 20px;
+  --text-element2--font-weight: 600;
+  --text-element2--letter-spacing: -0.01em;
+
+  --text-element3: 12px;
+  --text-element3--line-height: 16px;
+  --text-element3--font-weight: 600;
+  --text-element3--letter-spacing: -0.01em;
+
   --color-strong: var(--color-text-strong);
   --color-light: var(--color-text-light);
   --color-lighter: var(--color-text-lighter);
@@ -21,6 +89,10 @@
   --color-inverse: var(--color-text-inverse);
 
   --color-bg-normal: var(--color-bg-normal);
+  --color-normal: var(--color-bg-normal);
+
+  --color-elevate: var(--color-bg-elevate);
+  --color-deemed: var(--color-bg-deemed);
 
   --color-fg-lighter: var(--color-fg-lighter);
   --color-fg-light: var(--color-fg-light);
@@ -34,6 +106,27 @@
   --color-icon-light: var(--color-icon-light);
   --color-icon-lighter: var(--color-icon-lighter);
   --color-icon-inverse: var(--color-icon-inverse);
+
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+
+  --color-admin1: var(--color-admin1);
+  --color-admin2: var(--color-admin2);
+
+  --color-btn-bg: var(--btn-bg);
+  --color-btn-text: var(--btn-text);
+  --color-cta-bg: var(--cta-bg);
+  --color-cta-text: var(--cta-text);
+
+  /* 레이어 순서 — z-dropdown, z-header 처럼 사용 (숫자 z-index 대신 이 토큰을 쓰기) */
+  --z-index-dropdown: 10;
+  --z-index-sidebar-backdrop: 49;
+  --z-index-sidebar: 50;
+  --z-index-header: 51;
+  --z-index-overlay: 100;
+  --z-index-modal: 101;
+  --z-index-toast: 102;
 }
 
 :root {
@@ -59,6 +152,8 @@
   --color-text-inverse: var(--mono-white);
 
   --color-bg-normal: var(--mono-white);
+  --color-bg-elevate: var(--mono-white);
+  --color-bg-deemed: rgb(0 0 0 / 0.5);
 
   --color-fg-lighter: var(--mono-050);
   --color-fg-light: var(--mono-100);
@@ -73,10 +168,19 @@
   --color-icon-lighter: var(--mono-200);
   --color-icon-inverse: var(--mono-white);
 
-  --btn-bg: #eef7f7;
-  --btn-text: #50a2a6;
-  --cta-bg: #33b4ba;
+  --btn-bg: var(--color-fg-lighter);
+  --btn-text: var(--color-text-strong);
+  --cta-bg: #1b1c1d;
   --cta-text: #ffffff;
+  --avatar-bg: var(--color-fg-lighter);
+  --avatar-icon: var(--color-icon-lighter);
+
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+
+  --color-admin1: #ff6b61;
+  --color-admin2: #ffe2e0;
 }
 
 .dark {
@@ -88,24 +192,33 @@
   --color-text-inverse: var(--mono-black);
 
   --color-bg-normal: var(--mono-black);
+  --color-bg-elevate: var(--mono-900);
+  --color-bg-deemed: rgb(0 0 0 / 0.8);
 
-  --color-fg-lighter: var(--mono-900);
-  --color-fg-light: var(--mono-800);
+  --color-fg-lighter: var(--mono-800);
+  --color-fg-light: var(--mono-700);
   --color-fg-inverse: var(--mono-white);
 
-  --color-stroke-lightest: var(--mono-900);
-  --color-stroke-lighter: var(--mono-800);
+  --color-stroke-lightest: var(--mono-800);
+  --color-stroke-lighter: var(--mono-700);
   --color-stroke-inverse: var(--mono-050);
 
   --color-icon-strong: var(--mono-white);
   --color-icon-light: var(--mono-500);
-  --color-icon-lighter: var(--mono-800);
+  --color-icon-lighter: var(--mono-700);
   --color-icon-inverse: var(--mono-black);
 
   --btn-bg: #391306;
   --btn-text: #f40;
   --cta-bg: #f40;
   --cta-text: #fff;
+
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+
+  --color-admin1: #ffffff;
+  --color-admin2: #ffffff;
 }
 
 @layer base {
@@ -135,7 +248,30 @@
   }
 }
 
-@source "../../../packages/components/src/**/*.{ts,tsx}";
+@source "../components/**/*.{ts,tsx}";
+
+/* 피그마 Head 1 · Head 2 반응형 제목 — 기존 head1~3 은 값이 하나라 따로 둠 */
+@utility text-title1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  @media (width >= 721px) {
+    font-size: 32px;
+    line-height: 42px;
+  }
+}
+
+@utility text-title2 {
+  font-size: 22px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  @media (width >= 721px) {
+    font-size: 24px;
+    line-height: 36px;
+  }
+}
 
 @layer utilities {
   .scrollbar-hide {
@@ -145,4 +281,68 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* 작품 상세 정보 에디터: 기본값이 WYSIWYG라 Markdown/WYSIWYG 탭 순서를 시각적으로 뒤집는다
+   (Toast UI 내부적으로 Markdown 탭이 항상 먼저 렌더링되도록 고정돼 있어 CSS로만 순서를 바꾼다) */
+.artwork-detail-editor .toastui-editor-mode-switch {
+  direction: rtl;
+}
+.artwork-detail-editor .toastui-editor-mode-switch .tab-item {
+  direction: ltr;
+}
+
+@media (width < 721px) {
+  .artwork-detail-editor .toastui-editor-popup {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: auto !important;
+    max-height: 80vh !important;
+    overflow-y: auto !important;
+  }
+
+  .artwork-detail-editor .toastui-editor-dropdown-toolbar {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+@media (width < 721px) {
+  .artwork-detail-editor .toastui-editor-contents {
+    font-size: 16px;
+  }
+}
+
+/* Toast UI 뷰어 글자색·코드 배경은 밝은 배경 기준으로 고정돼 있어 다크 모드에서 안 보이는 문제 수정 */
+.dark
+  .toastui-editor-contents
+  :is(p, h1, h2, h3, h4, h5, h6, ul, menu, ol, dir, table, pre, blockquote, blockquote p, blockquote ul, blockquote ol, del) {
+  color: var(--color-text-strong);
+}
+.dark .toastui-editor-contents :is(pre, code) {
+  background-color: var(--color-fg-lighter);
+}
+.dark .toastui-editor-contents pre code {
+  background-color: transparent;
+}
+
+/* 저장 버튼 등에 쓰는 점 3개 로딩 인디케이터 — 순서대로 출렁이는 애니메이션 */
+@keyframes dot-wave {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+}
+.animate-dot-wave {
+  animation: dot-wave 1.1s ease-in-out infinite;
 }

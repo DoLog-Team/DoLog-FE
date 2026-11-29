@@ -29,6 +29,7 @@ export interface ArtistNavItem {
 export interface ArtistDetail {
 	profileId: string;
 	artistId: string;
+	// 이름·소개가 없으면 빈 문자열 (응답의 null 을 변환)
 	nameKo: string;
 	nameEn: string;
 	profileImage: string;
@@ -38,5 +39,7 @@ export interface ArtistDetail {
 	artworks: ArtistArtwork[];
 	prevArtist?: ArtistNavItem;
 	nextArtist?: ArtistNavItem;
-	public: boolean;
+	// 조회한 방문자 기준 (X-Visitor-Id)
+	likeCount: number;
+	liked: boolean;
 }
