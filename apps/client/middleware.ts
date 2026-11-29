@@ -18,7 +18,7 @@ const getMaintenanceWindow = () => {
 	return { isActive: now >= startMs && now < endMs, startAt: START, endAt: END };
 };
 
-export function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
 	const window = getMaintenanceWindow();
 	if (!window.isActive) return NextResponse.next();
 
