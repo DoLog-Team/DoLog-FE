@@ -7,12 +7,13 @@ import { PageTracker } from "@/components/common/PageTracker";
 import { Title } from "@/components/common/Title/Title";
 import { TrackedLink } from "@/components/common/TrackedLink";
 import { WelcomeModal } from "@/components/common/WelcomeModal/WelcomeModal";
-import { getMainArtworks } from "@/lib/api/artwork";
+import { getArtworks, getMainArtworks } from "@/lib/api/artwork";
 import { getBanners, getExhibitions, getMainExhibitions } from "@/lib/api/exhibition";
 import Banner from "./_components/Banner";
 import CategorySection from "./_components/CategorySection";
 import ExhibitionCard from "./_components/ExhibitionCard";
 import { Header } from "./_components/Header";
+import RandomArtworksSection from "./_components/RandomArtworksSection";
 import { TrackedExhibitionLink } from "./_components/TrackedExhibitionLink";
 // import { MOCK_BANNERS } from "./_mocks/banner";
 // import { MOCK_EXHIBITIONS } from "./_mocks/exhibition";
@@ -64,12 +65,14 @@ const websiteJsonLd = {
 };
 
 export default async function MainPage() {
-	const [banners, mainExhibitions, allExhibitions, mainArtworks] = await Promise.all([
-		getBanners(),
-		getMainExhibitions(),
-		getExhibitions(),
-		getMainArtworks(),
-	]);
+	const [banners, mainExhibitions, allExhibitions, mainArtworks, allArtworksRaw] =
+		await Promise.all([
+			getBanners(),
+			getMainExhibitions(),
+			getExhibitions(),
+			getMainArtworks(),
+			getArtworks(),
+		]);
 	const displayBanners = banners;
 	const displayExhibitions =
 		mainExhibitions.length > 0 ? mainExhibitions : allExhibitions.slice(0, 3);
@@ -81,6 +84,15 @@ export default async function MainPage() {
 		// 카드의 카테고리 자리에는 학과명이 아닌 작품 카테고리
 		category: a.category,
 	}));
+	const toCardItem = (a: (typeof allArtworksRaw)[number]) => ({
+		id: a.id,
+		title: a.title,
+		imageUrl: a.imageUrl,
+		author: a.artistName,
+		category: a.category,
+	});
+	const paintingArtworks = allArtworksRaw.filter((a) => a.category === "회화").map(toCardItem);
+	const architectureArtworks = allArtworksRaw.filter((a) => a.category === "건축").map(toCardItem);
 
 	return (
 		<div className="flex flex-col">
@@ -136,6 +148,32 @@ export default async function MainPage() {
 					}}
 				/>
 			</DesktopContainer>
+
+			{paintingArtworks.length > 0 && (
+				<>
+					<Divider />
+					<DesktopContainer>
+						<RandomArtworksSection
+							title="회화 작품"
+							sessionKey="dolog_random_painting"
+							pool={paintingArtworks}
+						/>
+					</DesktopContainer>
+				</>
+			)}
+
+			{architectureArtworks.length > 0 && (
+				<>
+					<Divider />
+					<DesktopContainer>
+						<RandomArtworksSection
+							title="건축 작품"
+							sessionKey="dolog_random_architecture"
+							pool={architectureArtworks}
+						/>
+					</DesktopContainer>
+				</>
+			)}
 			<MainFooter />
 			{/* 작가 회원가입(약관 동의) 직후 한 번만 뜬다 */}
 			<WelcomeModal />
