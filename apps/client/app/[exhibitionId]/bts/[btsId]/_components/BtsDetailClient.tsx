@@ -134,7 +134,7 @@ export function BtsDetailClient({ btsItem, exhibitionId }: BtsDetailClientProps)
 											href={`/${exhibitionId}/artist/${artist.participantId}`}
 											className="min-[721px]:hidden"
 										>
-											<Button variant="outline" size="sm" className="w-full mt-5 mb-4">
+											<Button variant="main" size="sm" className="w-full mt-5 mb-4">
 												프로필 더보기
 											</Button>
 										</Link>
