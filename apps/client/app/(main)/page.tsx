@@ -7,7 +7,7 @@ import { PageTracker } from "@/components/common/PageTracker";
 import { Title } from "@/components/common/Title/Title";
 import { TrackedLink } from "@/components/common/TrackedLink";
 import { WelcomeModal } from "@/components/common/WelcomeModal/WelcomeModal";
-import { getArtworks, getMainArtworks } from "@/lib/api/artwork";
+import { getArtworks, getMainArtworks, getPopularArtworks } from "@/lib/api/artwork";
 import { getBanners, getExhibitions, getMainExhibitions } from "@/lib/api/exhibition";
 import Banner from "./_components/Banner";
 import CategorySection from "./_components/CategorySection";
@@ -65,13 +65,14 @@ const websiteJsonLd = {
 };
 
 export default async function MainPage() {
-	const [banners, mainExhibitions, allExhibitions, mainArtworks, allArtworksRaw] =
+	const [banners, mainExhibitions, allExhibitions, mainArtworks, allArtworksRaw, popularArtworks] =
 		await Promise.all([
 			getBanners(),
 			getMainExhibitions(),
 			getExhibitions(),
 			getMainArtworks(),
 			getArtworks(),
+			getPopularArtworks(),
 		]);
 	const displayBanners = banners;
 	const displayExhibitions =
@@ -93,6 +94,7 @@ export default async function MainPage() {
 	});
 	const paintingArtworks = allArtworksRaw.filter((a) => a.category === "회화").map(toCardItem);
 	const architectureArtworks = allArtworksRaw.filter((a) => a.category === "건축").map(toCardItem);
+	const popularCardItems = popularArtworks.map(toCardItem);
 
 	return (
 		<div className="flex flex-col">
@@ -141,13 +143,26 @@ export default async function MainPage() {
 
 			<DesktopContainer>
 				<CategorySection
-					title="전체 작품"
+					title="추천 작품"
 					categories={["작품"]}
 					artworks={{
 						작품: allArtworks,
 					}}
 				/>
 			</DesktopContainer>
+
+			{popularCardItems.length > 0 && (
+				<>
+					<Divider />
+					<DesktopContainer>
+						<RandomArtworksSection
+							title="인기 작품"
+							sessionKey="dolog_random_popular"
+							pool={popularCardItems}
+						/>
+					</DesktopContainer>
+				</>
+			)}
 
 			{paintingArtworks.length > 0 && (
 				<>
