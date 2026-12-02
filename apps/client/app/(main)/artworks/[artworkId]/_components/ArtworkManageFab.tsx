@@ -84,7 +84,7 @@ export function ArtworkManageFab({
 	const menuItems: OverflowMenuItem[] = [
 		{ label: "QR 확인하기", icon: "/icons/qr.svg", onClick: () => setIsQrModalOpen(true) },
 		{
-			label: "편집하기",
+			label: "작품 정보 편집",
 			icon: "/icons/edit.svg",
 			href: `/artist-admin/artworks/${artworkId}/edit`,
 			dividerBefore: true,
@@ -94,12 +94,12 @@ export function ArtworkManageFab({
 					// 출품된 작품은 출품(전시 연결) 정보 수정 페이지로, 미출품 작품은 출품 모달
 					myArtwork.exhibitionId
 						? {
-								label: "출품 정보 편집",
+								label: "전시 정보 편집",
 								icon: "/icons/edit.svg",
 								href: `/artist-admin/artworks/${artworkId}/exhibition`,
 							}
 						: {
-								label: "출품하기",
+								label: "전시 출품하기",
 								icon: "/icons/link.svg",
 								onClick: () => setIsSubmitModalOpen(true),
 							},
