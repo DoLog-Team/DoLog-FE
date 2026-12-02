@@ -26,7 +26,7 @@ export const InfoSection = ({ data, groupName }: InfoSectionProps) => {
 			<DesktopContainer>
 				<div className="mt-8">
 					{categories.map((cat) => (
-						<Chip key={cat} label={cat} type="assistive" selected={true} className="mb-2.5" />
+						<Chip key={cat} label={cat} type="custom" selected={true} className="mb-2.5" />
 					))}
 					<Title title={data.title} margin="none" className="text-title1 break-all" />
 					{lines.length > 0 && (
