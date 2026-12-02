@@ -13,6 +13,7 @@ export const MOCK_EXHIBITIONS: ExhibitionItem[] = [
 		startDate: "2025-11-28",
 		endDate: "2025-11-29",
 		dday: null,
+		isPublic: true,
 	},
 	{
 		id: "2",
@@ -26,6 +27,7 @@ export const MOCK_EXHIBITIONS: ExhibitionItem[] = [
 		startDate: "2025-11-28",
 		endDate: "2025-11-29",
 		dday: null,
+		isPublic: true,
 	},
 	{
 		id: "3",
@@ -39,6 +41,7 @@ export const MOCK_EXHIBITIONS: ExhibitionItem[] = [
 		startDate: "2025-11-28",
 		endDate: "2025-11-29",
 		dday: null,
+		isPublic: true,
 	},
 	{
 		id: "4",
@@ -52,6 +55,7 @@ export const MOCK_EXHIBITIONS: ExhibitionItem[] = [
 		startDate: "2025-11-28",
 		endDate: "2025-11-28",
 		dday: null,
+		isPublic: true,
 	},
 	{
 		id: "5",
@@ -65,6 +69,7 @@ export const MOCK_EXHIBITIONS: ExhibitionItem[] = [
 		startDate: "2025-11-28",
 		endDate: "2025-11-29",
 		dday: null,
+		isPublic: true,
 	},
 	{
 		id: "6",
@@ -78,5 +83,6 @@ export const MOCK_EXHIBITIONS: ExhibitionItem[] = [
 		startDate: "2025-11-28",
 		endDate: "2025-11-29",
 		dday: null,
+		isPublic: true,
 	},
 ];

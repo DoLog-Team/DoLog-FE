@@ -12,10 +12,13 @@ export default function ExhibitionCard({
 	imageUrl,
 	startDate,
 	endDate,
+	isPublic,
 }: Pick<
 	ExhibitionItem,
 	"title" | "univName" | "deptName" | "address" | "imageUrl" | "startDate" | "endDate"
->) {
+> & { isPublic?: boolean }) {
+	const isHidden = isPublic === false;
+
 	return (
 		<article className="group flex gap-4 min-[721px]:flex-col min-[721px]:gap-3">
 			<div className="relative self-stretch h-40 aspect-[1/1.414] shrink-0 overflow-hidden min-[721px]:h-auto min-[721px]:w-full">
@@ -24,10 +27,19 @@ export default function ExhibitionCard({
 						src={imageUrl}
 						alt={title}
 						fill
-						className="object-cover transition-transform duration-300 group-hover:scale-105"
+						className={
+							isHidden
+								? "object-cover blur-xs"
+								: "object-cover transition-transform duration-300 group-hover:scale-105"
+						}
 					/>
 				) : (
 					<EmptyImageFallback className="absolute inset-0" />
+				)}
+				{isHidden && (
+					<div className="absolute inset-0 flex items-center justify-center bg-black/35 px-2">
+						<p className="text-body2-bold text-white text-center break-keep">종료된 전시입니다</p>
+					</div>
 				)}
 			</div>
 			<div className="flex flex-col gap-1">
