@@ -20,7 +20,23 @@ export default function ExhibitionCard({
 	const isHidden = isPublic === false;
 
 	return (
-		<article className="group flex gap-4 min-[721px]:flex-col min-[721px]:gap-3">
+		// biome-ignore lint/a11y/noNoninteractiveElementInteractions: 상위 Link의 클릭 이동을 막기 위한 핸들러
+		// biome-ignore lint/a11y/useKeyWithClickEvents: 키보드 핸들러 불필요
+		<article
+			className={
+				isHidden
+					? "flex gap-4 cursor-default min-[721px]:flex-col min-[721px]:gap-3"
+					: "group flex gap-4 min-[721px]:flex-col min-[721px]:gap-3"
+			}
+			onClick={
+				isHidden
+					? (e) => {
+							e.preventDefault();
+							e.stopPropagation();
+						}
+					: undefined
+			}
+		>
 			<div className="relative self-stretch h-40 aspect-[1/1.414] shrink-0 overflow-hidden min-[721px]:h-auto min-[721px]:w-full">
 				{imageUrl ? (
 					<Image
