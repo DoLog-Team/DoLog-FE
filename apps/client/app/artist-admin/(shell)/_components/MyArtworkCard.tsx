@@ -38,7 +38,7 @@ export function MyArtworkCard({ artwork, exhibitions, onDelete }: MyArtworkCardP
 					href: `/artist-admin/artworks/${artwork.artworkId}/exhibition`,
 				}
 			: {
-					label: "작품 출품하기",
+					label: "전시 출품하기",
 					icon: "/icons/link.svg",
 					onClick: () => setIsSubmitModalOpen(true),
 				},
