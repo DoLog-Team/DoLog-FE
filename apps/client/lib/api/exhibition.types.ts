@@ -19,6 +19,7 @@ export interface ExhibitionItem {
 	endDate: string | null;
 	address: string | null;
 	dday: number | null;
+	isPublic: boolean;
 }
 
 // ─── 전시 상세 ────────────────────────────────────────────────────────────────

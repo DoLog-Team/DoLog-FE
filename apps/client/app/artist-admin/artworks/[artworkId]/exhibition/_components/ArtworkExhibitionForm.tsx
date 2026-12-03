@@ -10,11 +10,13 @@ import {
 	updateArtworkVisibility,
 } from "@/app/artist-admin/artworks/_api/updateArtworkVisibility";
 import { ArtworkPublishSettingsModal } from "@/app/artist-admin/artworks/_components/ArtworkPublishSettingsModal";
+import { ArtworkRedirectModal } from "@/app/artist-admin/artworks/_components/ArtworkRedirectModal";
 import { ArtworkSaveConfirmModal } from "@/app/artist-admin/artworks/_components/ArtworkSaveConfirmModal";
 import { ArtworkVisibilitySection } from "@/app/artist-admin/artworks/_components/ArtworkVisibilitySection";
 import {
 	calculateCompletionRate,
 	isArtworkSatisfied,
+	isExhibitionPageSatisfied,
 } from "@/app/artist-admin/artworks/_components/artworkCompleteness";
 import {
 	ArtworkAdditionalInfoSection,
@@ -70,6 +72,7 @@ export const ArtworkExhibitionForm = ({
 	const [isSaving, setIsSaving] = useState(false);
 	const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 	const [isPublishSettingsOpen, setIsPublishSettingsOpen] = useState(false);
+	const [isRedirecting, setIsRedirecting] = useState(false);
 
 	const [mainImageFile, setMainImageFile] = useState<File | null>(null);
 	const [mainImagePreview, setMainImagePreview] = useState<string | null>(artwork.mainImg);
@@ -142,6 +145,12 @@ export const ArtworkExhibitionForm = ({
 		sizeType: artwork.sizeType,
 	});
 
+	// 출품 정보 페이지 쪽 필수값은 다 채웠지만 작품 정보 페이지 쪽이 남아서, 전체 기준으론 아직 부족한 상태
+	const otherPageRoute = `/artist-admin/artworks/${artwork.artworkId}/edit`;
+	const otherPageLabel = "작품 정보 편집 페이지";
+	const redirectNeeded = !isSatisfied && isExhibitionPageSatisfied(completenessInput);
+	const redirectLabel = redirectNeeded ? otherPageLabel : undefined;
+
 	// 마지막 저장 시점(= 진입 시점) 기준 충족 여부 — "이번에 처음 100% 됐는지" 판단용
 	const wasSatisfied = isArtworkSatisfied({
 		category: artwork.category ?? undefined,
@@ -157,7 +166,7 @@ export const ArtworkExhibitionForm = ({
 		locationMap: artwork.locationMap,
 	});
 
-	const save = async (): Promise<boolean> => {
+	const save = async (redirectPath?: string): Promise<boolean> => {
 		if (!relevantExhibitionId) return false;
 		setIsSaving(true);
 		try {
@@ -189,13 +198,18 @@ export const ArtworkExhibitionForm = ({
 					zoneId,
 					locationMapFile,
 				});
-				onSubmitted();
+				if (redirectPath) {
+					router.push(redirectPath);
+					router.refresh();
+				} else {
+					onSubmitted();
+				}
 			} else {
 				if (!isDowngrading && (zoneChanged || visibilityChanged)) {
 					await updateArtworkVisibility(artwork.artworkId, targetVisibility, zoneId);
 				}
 				if (targetVisibility !== visibility.visibility) visibility.handleChange(targetVisibility);
-				router.push("/artist-admin");
+				router.push(redirectPath ?? "/artist-admin");
 				router.refresh();
 			}
 			setSavedSnapshot(buildSnapshot());
@@ -228,11 +242,28 @@ export const ArtworkExhibitionForm = ({
 		await save();
 	};
 
-	const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeaveAndSave } = useLeaveConfirm(
-		isDirty,
-		save,
-		onBack,
-	);
+	const handleConfirmSaveAndRedirect = async () => {
+		setIsRedirecting(true);
+		const saved = await save(otherPageRoute);
+		if (!saved) setIsRedirecting(false);
+	};
+
+	const {
+		isLeaveModalOpen,
+		setIsLeaveModalOpen,
+		isRedirectModalOpen,
+		setIsRedirectModalOpen,
+		handleBack,
+		handleLeaveAndSave,
+	} = useLeaveConfirm(isDirty, save, onBack, {
+		shouldRedirect: redirectNeeded,
+		saveAndRedirect: async () => {
+			setIsRedirecting(true);
+			const saved = await save(otherPageRoute);
+			if (!saved) setIsRedirecting(false);
+			return saved;
+		},
+	});
 
 	if (!relevantExhibitionId) {
 		return (
@@ -389,8 +420,9 @@ export const ArtworkExhibitionForm = ({
 				open={isConfirmOpen}
 				onOpenChange={setIsConfirmOpen}
 				isSatisfied={false}
-				isSaving={isSaving}
-				onConfirm={handleConfirmSave}
+				isSaving={isSaving || isRedirecting}
+				onConfirm={redirectNeeded ? handleConfirmSaveAndRedirect : handleConfirmSave}
+				redirectOtherPageLabel={redirectLabel}
 			/>
 			<ArtworkPublishSettingsModal
 				open={isPublishSettingsOpen}
@@ -406,7 +438,19 @@ export const ArtworkExhibitionForm = ({
 				onOpenChange={setIsLeaveModalOpen}
 				onDiscard={onBack}
 				onSave={handleLeaveAndSave}
-				isSaving={isSaving}
+				isSaving={isSaving || isRedirecting}
+				redirectOtherPageLabel={redirectLabel}
+			/>
+			<ArtworkRedirectModal
+				open={isRedirectModalOpen}
+				onOpenChange={setIsRedirectModalOpen}
+				otherPageLabel={otherPageLabel}
+				onLeave={onBack}
+				onRedirect={() => {
+					setIsRedirecting(true);
+					router.push(otherPageRoute);
+				}}
+				isNavigating={isRedirecting}
 			/>
 		</DesktopContainer>
 	);

@@ -40,6 +40,48 @@ export const isArtworkSatisfied = ({
 	return true;
 };
 
+export const isEditPageSatisfied = ({
+	category,
+	productionEndYear,
+	exhibitionId,
+	fieldSettings,
+	mainImagePreview,
+	width,
+	height,
+	materials,
+}: ArtworkCompletenessInput): boolean => {
+	if (!category || !productionEndYear) return false;
+	if (!exhibitionId) return true;
+
+	const required = fieldSettings?.required;
+	if (!required) return true;
+	if (required.mainImg && !mainImagePreview) return false;
+	if (required.size && (!width || !height)) return false;
+	if (required.materials && materials.length === 0) return false;
+	return true;
+};
+
+export const isExhibitionPageSatisfied = ({
+	exhibitionId,
+	zoneId,
+	hasZonesInExhibition,
+	fieldSettings,
+	width,
+	height,
+	materials,
+	locationMap,
+}: ArtworkCompletenessInput): boolean => {
+	if (!exhibitionId) return true;
+	if (hasZonesInExhibition && !zoneId) return false;
+
+	const required = fieldSettings?.required;
+	if (!required) return true;
+	if (required.size && (!width || !height)) return false;
+	if (required.materials && materials.length === 0) return false;
+	if (required.locationMap && !locationMap) return false;
+	return true;
+};
+
 export interface CompletionRateInput extends ArtworkCompletenessInput {
 	sizeType?: "DIMENSIONS" | "ROUND" | "VARIABLE" | null;
 }
