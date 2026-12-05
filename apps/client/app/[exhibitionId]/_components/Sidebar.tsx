@@ -88,11 +88,11 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
 							window.open("/", "noopener,noreferrer");
 						}}
 						size="sm"
-						variant="outline"
+						variant="main"
 						className="w-full cursor-pointer flex gap-1.5"
 					>
-						<Image src="/images/logo.svg" alt="DoLog" width={40} height={14} />
-						홈에서 전시 보기
+						{/* <Image src="/images/logo.svg" alt="DoLog" width={40} height={14} /> */}
+						dolog 홈에서 전시 보기
 					</Button>
 				</div>
 			</div>

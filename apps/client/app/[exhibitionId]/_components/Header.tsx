@@ -88,7 +88,7 @@ export const Header = ({
 										type="button"
 										onClick={handleBack}
 										aria-label="뒤로가기"
-										className="cursor-pointer shrink-0"
+										className="hover-circle cursor-pointer shrink-0"
 									>
 										<Image src="/icons/backBtn.svg" alt="뒤로가기" width={24} height={24} />
 									</button>
@@ -181,7 +181,7 @@ export const Header = ({
 										setIsSidebarOpen(next);
 										if (next) track("GNB Hamburger Clicked", { from_page: pathname });
 									}}
-									className="cursor-pointer min-[721px]:hidden"
+									className="hover-circle cursor-pointer min-[721px]:hidden"
 									aria-label={isSidebarOpen ? "메뉴 닫기" : "메뉴 열기"}
 								>
 									{isSidebarOpen ? (

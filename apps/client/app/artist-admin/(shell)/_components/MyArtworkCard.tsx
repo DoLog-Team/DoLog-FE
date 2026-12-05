@@ -27,18 +27,18 @@ export function MyArtworkCard({ artwork, exhibitions, onDelete }: MyArtworkCardP
 
 	const menuItems: OverflowMenuItem[] = [
 		{
-			label: "편집하기",
+			label: "작품 정보 편집",
 			icon: "/icons/edit.svg",
 			href: `/artist-admin/artworks/${artwork.artworkId}/edit`,
 		},
 		artwork.exhibition
 			? {
-					label: "출품 정보 편집",
+					label: "전시 정보 편집",
 					icon: "/icons/edit.svg",
 					href: `/artist-admin/artworks/${artwork.artworkId}/exhibition`,
 				}
 			: {
-					label: "작품 출품하기",
+					label: "전시 출품하기",
 					icon: "/icons/link.svg",
 					onClick: () => setIsSubmitModalOpen(true),
 				},
@@ -64,8 +64,8 @@ export function MyArtworkCard({ artwork, exhibitions, onDelete }: MyArtworkCardP
 	const displayStatus = isPublished && isActuallyHidden ? "private" : artwork.status;
 
 	return (
-		<article className="relative flex gap-4 min-[721px]:flex-col min-[721px]:gap-3">
-			<div className="relative h-32.5 w-23 shrink-0 bg-normal min-[721px]:aspect-[254/359] min-[721px]:h-auto min-[721px]:w-full">
+		<article className="relative hover-lift flex gap-4 min-[721px]:flex-col min-[721px]:gap-3">
+			<div className="relative h-32.5 w-23 shrink-0 bg-fg-lighter min-[721px]:aspect-[254/359] min-[721px]:h-auto min-[721px]:w-full">
 				{artwork.image ? (
 					<Image
 						src={artwork.image}

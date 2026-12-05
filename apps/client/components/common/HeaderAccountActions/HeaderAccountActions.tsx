@@ -124,7 +124,7 @@ export function HeaderAccountActions({
 				type="button"
 				onClick={openNotification}
 				aria-label={hasUnread ? "알림 (새 알림 있음)" : "알림"}
-				className="relative flex cursor-pointer"
+				className="hover-circle flex cursor-pointer"
 			>
 				<Image src="/icons/bell.svg" alt="" width={28} height={28} className={iconClassName} />
 				{hasUnread && (
@@ -138,7 +138,7 @@ export function HeaderAccountActions({
 					onClick={() => setMenuOpen(!isMenuOpen)}
 					aria-label="프로필 메뉴"
 					aria-expanded={isMenuOpen}
-					className="flex cursor-pointer"
+					className="hover-circle flex cursor-pointer"
 				>
 					<Image src="/icons/profile.svg" alt="" width={28} height={28} className={iconClassName} />
 				</button>

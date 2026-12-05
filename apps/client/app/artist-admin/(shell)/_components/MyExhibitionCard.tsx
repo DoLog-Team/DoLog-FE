@@ -15,7 +15,7 @@ export function MyExhibitionCard({ exhibition, onLeave }: MyExhibitionCardProps)
 	const isPending = exhibition.acceptedAt === null;
 
 	return (
-		<article className="relative flex gap-4 min-[721px]:flex-col min-[721px]:gap-3">
+		<article className="relative hover-lift flex gap-4 min-[721px]:flex-col min-[721px]:gap-3">
 			<div className="relative h-32.5 w-23 shrink-0 min-[721px]:aspect-[254/359] min-[721px]:h-auto min-[721px]:w-full">
 				{exhibition.image ? (
 					<Image

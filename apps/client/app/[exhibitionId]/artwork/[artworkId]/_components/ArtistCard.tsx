@@ -33,7 +33,10 @@ export function ArtistCard({ author, profileHref }: ArtistCardProps) {
 								{
 									label: "email",
 									value: (
-										<a href={`mailto:${author.email}`} className="underline">
+										<a
+											href={`mailto:${author.email}`}
+											className="text-light underline hover:text-strong"
+										>
 											{author.email}
 										</a>
 									),
@@ -45,11 +48,16 @@ export function ArtistCard({ author, profileHref }: ArtistCardProps) {
 						return {
 							label: sns.platformName,
 							value: href ? (
-								<a href={href} target="_blank" rel="noopener noreferrer" className="underline">
+								<a
+									href={href}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-light underline hover:text-strong"
+								>
 									{sns.url}
 								</a>
 							) : (
-								sns.url
+								<span className="text-light">{sns.url}</span>
 							),
 						};
 					}),
@@ -86,7 +94,7 @@ export function ArtistCard({ author, profileHref }: ArtistCardProps) {
 
 				<Link href={profileHref} className="pt-5">
 					<Button
-						variant="outline"
+						variant="main"
 						size="sm"
 						className="w-full"
 						onClick={() =>
