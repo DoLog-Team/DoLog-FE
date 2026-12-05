@@ -30,7 +30,7 @@ export default async function ArtistAdminLoginPage({ searchParams }: ArtistAdmin
 
 			<SocialLoginActions redirect={toSafeRedirect(redirect)} hasError={Boolean(error)} />
 
-			<Link href="/admin/login" className="text-body1 text-lightest underline">
+			<Link href="/admin/login" className="hover-text-button text-body1 text-lightest underline">
 				전시 관리자로 계속하기
 			</Link>
 		</>

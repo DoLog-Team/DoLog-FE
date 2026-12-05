@@ -14,7 +14,7 @@ export function CopyAddressButton({ address }: CopyAddressButtonProps) {
 		<button
 			type="button"
 			onClick={handleCopy}
-			className="text-body1 text-lightest underline text-left cursor-pointer"
+			className="hover-text-button text-body1 text-lightest underline text-left cursor-pointer"
 		>
 			주소 복사하기 →
 		</button>

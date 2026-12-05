@@ -94,7 +94,9 @@ export function ExhibitionAdminHeader() {
 								href="/admin/exhibitions"
 								className={cn(
 									"text-body1-bold",
-									pathname.startsWith("/admin/exhibitions") ? "text-light" : "text-lightest",
+									pathname.startsWith("/admin/exhibitions")
+										? "text-light"
+										: "text-lightest hover:text-lighter",
 								)}
 							>
 								전시 관리
@@ -122,7 +124,7 @@ export function ExhibitionAdminHeader() {
 								setIsSidebarOpen((prev) => !prev);
 							}}
 							aria-label={isSidebarOpen ? "메뉴 닫기" : "메뉴 열기"}
-							className="cursor-pointer min-[721px]:hidden"
+							className="hover-circle cursor-pointer min-[721px]:hidden"
 						>
 							<Image
 								src={isSidebarOpen ? "/icons/close.svg" : "/icons/leadingBtn.svg"}
@@ -169,7 +171,7 @@ const NavDropdown = ({ label, items, pathname, isOpen, onToggle, onSelect }: Nav
 				aria-expanded={isOpen}
 				className={cn(
 					"flex h-7 cursor-pointer items-center gap-0.5 text-body1-bold",
-					isActive ? "text-light" : "text-lightest",
+					isActive ? "text-light" : "text-lightest hover:text-lighter",
 				)}
 			>
 				{label}

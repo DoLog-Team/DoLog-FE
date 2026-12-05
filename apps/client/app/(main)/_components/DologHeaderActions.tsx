@@ -55,12 +55,15 @@ const GuestActions = ({ showInquiry, page }: { showInquiry: boolean; page: strin
 					target="_blank"
 					rel="noopener noreferrer"
 					onClick={handleInquiryClick}
-					className="text-body2-bold text-light min-[721px]:hidden"
+					className="text-body2-bold text-light hover:text-strong min-[721px]:hidden"
 				>
 					전시 개설 문의
 				</a>
 			)}
-			<Link href={loginHref} className="text-body2-bold text-light min-[721px]:hidden">
+			<Link
+				href={loginHref}
+				className="text-body2-bold text-light hover:text-strong min-[721px]:hidden"
+			>
 				로그인
 			</Link>
 

@@ -67,7 +67,7 @@ function SocialLink({ label, href }: SocialLinkProps) {
 					href={resolvedHref}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="text-body2 underline"
+					className="text-body2 underline hover:text-strong"
 				>
 					{href}
 				</a>

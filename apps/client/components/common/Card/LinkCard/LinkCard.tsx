@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils/cn";
 import { resolveSnsHref } from "@/lib/utils/sns";
 import { linkCardStyles as s } from "./LinkCard.styles";
 import type { LinkCardProps } from "./LinkCard.types";
@@ -25,7 +26,7 @@ export const LinkCard = ({ items, className, onItemClick }: LinkCardProps) => {
 					href={href}
 					target="_blank"
 					rel="noopener noreferrer"
-					className={`${s.value} underline`}
+					className={`${s.value} ${s.link} underline`}
 					onClick={() => onItemClick?.(item)}
 				>
 					{item.value}
@@ -33,14 +34,18 @@ export const LinkCard = ({ items, className, onItemClick }: LinkCardProps) => {
 			);
 		}
 		return (
-			<a href={href} className={`${s.value} underline`} onClick={() => onItemClick?.(item)}>
+			<a
+				href={href}
+				className={`${s.value} ${s.link} underline`}
+				onClick={() => onItemClick?.(item)}
+			>
 				{item.value}
 			</a>
 		);
 	};
 
 	return (
-		<section className={`${s.wrapper} ${className ?? ""}`}>
+		<section className={cn(s.wrapper, className)}>
 			<div className={s.list}>
 				{sortedItems.map((item, index) => {
 					const href = getHref(item);

@@ -273,6 +273,81 @@
   }
 }
 
+/*
+ * 호버 인터랙션 (노션 "인터렉션의 방") — 수치는 기획이 맡겨서 자연스러운 값으로 정함
+ * 전역 * transition 은 색만 다뤄서 transform·opacity 는 여기서 따로 transition 을 건다
+ * 터치 기기에서 탭 후 효과가 남지 않도록 hover 가능한 기기에서만 동작
+ */
+
+/* 카드 전체 확대 — 작가·작품·전시 카드 */
+@utility hover-lift {
+  transition: transform 0.3s ease;
+  @media (hover: hover) {
+    &:hover {
+      transform: scale(1.02);
+    }
+  }
+}
+
+/* 줄 단위 항목(알림·테이블 행·하단 내비·필터) 어둡게 — fg-lighter 는 흰 배경에서 거의 안 보여 한 단계 진하게 */
+@utility hover-row {
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-fg-light);
+    }
+  }
+}
+
+/* 아이콘 버튼 뒤에 동그란 오버레이 — 헤더 아이콘 */
+@utility hover-circle {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    z-index: -1;
+    border-radius: 9999px;
+    background-color: var(--color-fg-light);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+}
+
+/* 텍스트 버튼(밑줄 글자 버튼) — 피그마 Button Text: 호버 시 글자 높이(위 ~ 밑줄)와 글자 폭에 딱 맞는 회색 배경
+ * 배경색을 그냥 칠하면 줄 높이·패딩·버튼 폭까지 칠해져서, 그라데이션 한 장을 글자 영역 크기로만 깐다 */
+@property --text-button-bg {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@utility hover-text-button {
+  width: fit-content;
+  background-image: linear-gradient(var(--text-button-bg), var(--text-button-bg));
+  background-repeat: no-repeat;
+  /* 패딩은 빼고 글자 영역만 */
+  background-origin: content-box;
+  background-clip: content-box;
+  /* 글자 위쪽부터 밑줄까지 높이 */
+  background-size: 100% 1.25em;
+  background-position: 0 50%;
+  transition:
+    --text-button-bg 0.2s ease,
+    color 0.2s ease;
+  @media (hover: hover) {
+    &:hover {
+      --text-button-bg: var(--color-fg-light);
+    }
+  }
+}
+
 @layer utilities {
   .scrollbar-hide {
     scrollbar-width: none;

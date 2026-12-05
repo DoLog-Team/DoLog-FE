@@ -1,6 +1,6 @@
 export const cardStyles = {
 	wrapper: "w-full flex flex-col items-start gap-[12px]",
-	wrapperHover: "group",
+	wrapperHover: "group hover-lift",
 	imageWrapper: "relative w-full aspect-[1/1.414] overflow-hidden ",
 	image: "w-full h-full transition-transform duration-300 group-hover:scale-105",
 	info: "w-full flex flex-col gap-[4px]",

@@ -70,7 +70,8 @@ export const NotificationSidebar = ({
 					)}
 					{notifications.map((notification, index) => {
 						const content = toNotificationContent(notification);
-						const rowClassName = "flex w-full py-4 pl-4 text-left";
+						const rowClassName =
+							"flex w-full cursor-pointer rounded-lg py-4 pl-4 text-left hover-row hover-lift";
 						const rowContent = (
 							<>
 								{!notification.isRead && (

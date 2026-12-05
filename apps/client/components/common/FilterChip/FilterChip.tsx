@@ -13,8 +13,9 @@ export const FilterChip = ({ label, options, selected, onSelect, className }: Fi
 	return (
 		<div
 			className={cn(
-				"relative items-center rounded-lg px-1.5 py-2 text-element2 whitespace-nowrap shrink-0 border border-stroke-lighter",
-				selected ? "text-lighter" : "text-disable",
+				"relative items-center rounded-lg px-1.5 py-2 text-element2 whitespace-nowrap shrink-0 border border-stroke-lighter hover:bg-strong/8",
+				// 호버 시 글자도 한 단계 진하게 — 옅은 글자가 회색 배경에 묻히지 않도록
+				selected ? "text-lighter hover:text-light" : "text-disable hover:text-lightest",
 				className,
 			)}
 		>

@@ -1,19 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/common/Button/Button";
+import { LinkCard } from "@/components/common/Card/LinkCard/LinkCard";
 import { Engagement } from "@/components/common/Engagement/Engagement";
 import { EmptyArtistIcon } from "@/components/common/icons/EmptyArtistIcon";
-import RowList from "@/components/common/RowList/RowList";
 import { Title } from "@/components/common/Title/Title";
 import { hasArtistProfileInfo } from "@/lib/utils/artistProfile";
 import { cn } from "@/lib/utils/cn";
-import { resolveSnsHref } from "@/lib/utils/sns";
 import type { ArtistAdminProfile } from "../../_types";
 import { SECTION_TITLE_CLASS } from "../SectionHeader";
 
 // 마이페이지에서 들어갔다는 표시 — 저장 후 마이페이지로 돌아오게 한다
 const PROFILE_EDIT_PATH = "/artist-admin/profile/edit?from=mypage";
-const CONTACT_LINK_CLASS = "text-light underline";
 
 interface ProfileSectionProps {
 	profile: ArtistAdminProfile;
@@ -43,32 +41,9 @@ export function ProfileSection({ profile }: ProfileSectionProps) {
 			: []),
 	];
 
-	const rows = [
-		...(profile.email
-			? [
-					{
-						label: "이메일",
-						value: (
-							<a href={`mailto:${profile.email}`} className={CONTACT_LINK_CLASS}>
-								{profile.email}
-							</a>
-						),
-					},
-				]
-			: []),
-		...profile.sns.map((sns) => {
-			const href = resolveSnsHref(sns.label, sns.url);
-			return {
-				label: sns.label,
-				value: href ? (
-					<a href={href} target="_blank" rel="noopener noreferrer" className={CONTACT_LINK_CLASS}>
-						{sns.url}
-					</a>
-				) : (
-					<span className="text-light">{sns.url}</span>
-				),
-			};
-		}),
+	const contactItems = [
+		...(profile.email ? [{ label: "이메일", value: profile.email, type: "email" as const }] : []),
+		...profile.sns.map((sns) => ({ label: sns.label, value: sns.url, type: "url" as const })),
 	];
 
 	return (
@@ -128,7 +103,8 @@ export function ProfileSection({ profile }: ProfileSectionProps) {
 				{profile.bio && (
 					<p className="mb-6 px-0.5 text-body1 text-light whitespace-pre-wrap">{profile.bio}</p>
 				)}
-				{rows.length > 0 && <RowList rows={rows} className="mb-5 gap-1.5" />}
+				{/* LinkCard 안 목록에 아래 여백(mb-5)이 있어 바깥 여백은 뺀다 */}
+				{contactItems.length > 0 && <LinkCard items={contactItems} className="mb-0" />}
 
 				<Engagement viewCount={profile.viewCount} likeCount={profile.likeCount} />
 
@@ -152,7 +128,9 @@ interface ProfileActionProps {
 function ProfileAction({ label, icon, href, size }: ProfileActionProps) {
 	const className =
 		size === "sm"
-			? "flex h-6 cursor-pointer items-center gap-[3px] rounded-sm bg-fg-lighter px-1 text-body2-bold text-lighter"
+			? // 호버 시 CTA 와 같은 어두운 덮개 (buttonVariants 와 같은 값 — 모바일 lg 버튼과 효과 통일)
+				"relative flex h-6 cursor-pointer items-center gap-[3px] overflow-hidden rounded-sm bg-fg-lighter px-1 text-body2-bold text-lighter " +
+				"after:pointer-events-none after:absolute after:inset-0 after:bg-black after:opacity-0 after:transition-opacity after:duration-200 hover:after:opacity-20"
 			: cn(buttonVariants({ variant: "assistive", size: "lg" }), "w-full text-body1-bold");
 	const iconSize = size === "sm" ? 16 : 28;
 	const content = (

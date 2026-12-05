@@ -30,7 +30,10 @@ export default function MainFooter({
 					<div className="flex flex-col gap-1">
 						<p className="text-body2-bold text-(--color-text-lighter)">
 							email{" "}
-							<a href="mailto:dologarchive@gmail.com" className="underline text-body2 font-normal">
+							<a
+								href="mailto:dologarchive@gmail.com"
+								className="underline text-body2 font-normal hover:text-strong"
+							>
 								dologarchive@gmail.com
 							</a>
 						</p>
@@ -40,7 +43,7 @@ export default function MainFooter({
 								href={resolveSnsHref("instagram", "@dolog.archive") ?? "#"}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="underline text-body2 font-normal"
+								className="underline text-body2 font-normal hover:text-strong"
 							>
 								@dolog.archive
 							</a>
@@ -65,7 +68,7 @@ export default function MainFooter({
 								href={link.href}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="text-body4-bold text-(--color-text-lightest) underline"
+								className="hover-text-button text-body4-bold text-(--color-text-lightest) underline"
 							>
 								{link.label}
 							</a>

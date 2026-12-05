@@ -46,12 +46,12 @@ export const Header = ({
 								type="button"
 								onClick={onBackClick}
 								aria-label="뒤로가기"
-								className="shrink-0 cursor-pointer"
+								className="hover-circle shrink-0 cursor-pointer"
 							>
 								<Image src="/icons/backBtn.svg" alt="" width={24} height={24} />
 							</button>
 						) : (
-							<Link href="/" aria-label="뒤로가기" className="shrink-0">
+							<Link href="/" aria-label="뒤로가기" className="hover-circle shrink-0">
 								<Image src="/icons/backBtn.svg" alt="" width={24} height={24} />
 							</Link>
 						)}
