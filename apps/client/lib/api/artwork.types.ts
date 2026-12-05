@@ -96,7 +96,8 @@ export interface ArtworkBts {
 export interface RelatedArtwork {
 	id: string;
 	title: string;
-	category: string;
+	category: string | null;
+	zoneName?: string | null;
 	artistName: string;
 	mainImage: string;
 	type?: "prev" | "next" | "artist" | "random";
@@ -105,7 +106,7 @@ export interface RelatedArtwork {
 // 작품 상세 전체 응답 (전시 작품 상세 · 두록 작품 상세 공통)
 export interface ArtworkDetail {
 	title: string;
-	category: string;
+	category: string | null;
 	material?: string;
 	size?: string | null;
 	// 아래는 v2 응답 필드 — 두록 작품 상세에서 사용

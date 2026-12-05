@@ -27,18 +27,18 @@ export function MyArtworkCard({ artwork, exhibitions, onDelete }: MyArtworkCardP
 
 	const menuItems: OverflowMenuItem[] = [
 		{
-			label: "편집하기",
+			label: "작품 정보 편집",
 			icon: "/icons/edit.svg",
 			href: `/artist-admin/artworks/${artwork.artworkId}/edit`,
 		},
 		artwork.exhibition
 			? {
-					label: "출품 정보 편집",
+					label: "전시 정보 편집",
 					icon: "/icons/edit.svg",
 					href: `/artist-admin/artworks/${artwork.artworkId}/exhibition`,
 				}
 			: {
-					label: "작품 출품하기",
+					label: "전시 출품하기",
 					icon: "/icons/link.svg",
 					onClick: () => setIsSubmitModalOpen(true),
 				},

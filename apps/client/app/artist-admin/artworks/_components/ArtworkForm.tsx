@@ -21,9 +21,14 @@ import {
 import { getExhibitionZones } from "../[artworkId]/exhibition/_api/getExhibitionZones";
 import { ArtworkFormHeader } from "./ArtworkFormHeader";
 import { ArtworkPublishSettingsModal } from "./ArtworkPublishSettingsModal";
+import { ArtworkRedirectModal } from "./ArtworkRedirectModal";
 import { ArtworkSaveConfirmModal } from "./ArtworkSaveConfirmModal";
 import { ArtworkVisibilitySection } from "./ArtworkVisibilitySection";
-import { calculateCompletionRate, isArtworkSatisfied } from "./artworkCompleteness";
+import {
+	calculateCompletionRate,
+	isArtworkSatisfied,
+	isEditPageSatisfied,
+} from "./artworkCompleteness";
 import { ARTWORK_FORM_TABS } from "./artworkFormTabs";
 import { getBasicMissingCount } from "./getBasicMissingCount";
 import {
@@ -67,6 +72,7 @@ export const ArtworkForm = ({ artwork, onBack }: ArtworkFormProps) => {
 	const [hasZonesInExhibition, setHasZonesInExhibition] = useState(false);
 	const [isSaveConfirmOpen, setIsSaveConfirmOpen] = useState(false);
 	const [isPublishSettingsOpen, setIsPublishSettingsOpen] = useState(false);
+	const [isRedirecting, setIsRedirecting] = useState(false);
 
 	useEffect(() => {
 		getArtworkCategories()
@@ -146,6 +152,32 @@ export const ArtworkForm = ({ artwork, onBack }: ArtworkFormProps) => {
 		hasStartDatePartialError(basic) ||
 		hasStartAfterEndError(basic);
 
+	const completenessInput = {
+		category: basic.category,
+		productionEndYear: basic.endYear,
+		exhibitionId: artwork.exhibitionId,
+		zoneId: artwork.zoneId,
+		hasZonesInExhibition,
+		fieldSettings,
+		mainImagePreview: image.mainImagePreview,
+		width: additional.width,
+		height: additional.height,
+		materials: additional.materials,
+		locationMap: artwork.locationMap,
+	};
+	const isSatisfied = isArtworkSatisfied(completenessInput);
+	const completionRate = calculateCompletionRate({
+		...completenessInput,
+		sizeType: artwork.sizeType,
+	});
+
+	// 작품 정보 페이지 쪽 필수값은 다 채웠지만 출품 정보 페이지 쪽이 남아서, 전체 기준으론 아직 부족한 상태
+	const otherPageRoute = `/artist-admin/artworks/${artwork.artworkId}/exhibition`;
+	const otherPageLabel = "전시 정보 편집 페이지";
+	const redirectNeeded =
+		!!artwork.exhibitionId && !isSatisfied && isEditPageSatisfied(completenessInput);
+	const redirectLabel = redirectNeeded ? otherPageLabel : undefined;
+
 	const handleTempSave = async () => {
 		if (hasValidationError) return false;
 		const saved = await run(async () => {
@@ -193,11 +225,23 @@ export const ArtworkForm = ({ artwork, onBack }: ArtworkFormProps) => {
 		return saved;
 	};
 
-	const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeaveAndSave } = useLeaveConfirm(
-		isDirty,
-		handleTempSave,
-		onBack,
-	);
+	const {
+		isLeaveModalOpen,
+		setIsLeaveModalOpen,
+		isRedirectModalOpen,
+		setIsRedirectModalOpen,
+		handleBack,
+		handleLeaveAndSave,
+	} = useLeaveConfirm(isDirty, handleTempSave, onBack, {
+		shouldRedirect: redirectNeeded,
+		saveAndRedirect: async () => {
+			setIsRedirecting(true);
+			const saved = await handleTempSave();
+			if (saved) router.push(otherPageRoute);
+			else setIsRedirecting(false);
+			return saved;
+		},
+	});
 
 	// "저장 후 상세 정보 작성" — 모달 없이 조용히 임시저장만 하고 다음 탭으로 넘어간다
 	const handleNext = async () => {
@@ -211,25 +255,6 @@ export const ArtworkForm = ({ artwork, onBack }: ArtworkFormProps) => {
 		}
 		handleTabClick(tabId);
 	};
-
-	const completenessInput = {
-		category: basic.category,
-		productionEndYear: basic.endYear,
-		exhibitionId: artwork.exhibitionId,
-		zoneId: artwork.zoneId,
-		hasZonesInExhibition,
-		fieldSettings,
-		mainImagePreview: image.mainImagePreview,
-		width: additional.width,
-		height: additional.height,
-		materials: additional.materials,
-		locationMap: artwork.locationMap,
-	};
-	const isSatisfied = isArtworkSatisfied(completenessInput);
-	const completionRate = calculateCompletionRate({
-		...completenessInput,
-		sizeType: artwork.sizeType,
-	});
 
 	// 마지막 저장 시점(= 진입 시점) 기준 충족 여부 — "이번에 처음 100% 됐는지" 판단용
 	const wasSatisfied = isArtworkSatisfied({
@@ -265,6 +290,14 @@ export const ArtworkForm = ({ artwork, onBack }: ArtworkFormProps) => {
 			// replace — 저장한 폼이 기록에 남으면 다음 화면에서 뒤로가기로 폼에 다시 들어온다
 			router.replace(isSatisfied ? `/artworks/${artwork.artworkId}` : "/artist-admin");
 		}
+	};
+
+	// 이 페이지 필수값은 다 채웠지만 출품 정보 페이지가 남아 전체 공개 조건을 못 채운 상태 — 임시 저장 후 그 페이지로 보낸다
+	const handleConfirmSaveAndRedirect = async () => {
+		setIsRedirecting(true);
+		const saved = await handleTempSave();
+		if (saved) router.push(otherPageRoute);
+		else setIsRedirecting(false);
 	};
 
 	const tabs = useMemo(
@@ -382,8 +415,9 @@ export const ArtworkForm = ({ artwork, onBack }: ArtworkFormProps) => {
 				open={isSaveConfirmOpen}
 				onOpenChange={setIsSaveConfirmOpen}
 				isSatisfied={isSatisfied}
-				isSaving={isSaving}
-				onConfirm={handleConfirmSave}
+				isSaving={isSaving || isRedirecting}
+				onConfirm={redirectNeeded ? handleConfirmSaveAndRedirect : handleConfirmSave}
+				redirectOtherPageLabel={redirectLabel}
 			/>
 			<ArtworkPublishSettingsModal
 				open={isPublishSettingsOpen}
@@ -399,7 +433,19 @@ export const ArtworkForm = ({ artwork, onBack }: ArtworkFormProps) => {
 				onOpenChange={setIsLeaveModalOpen}
 				onDiscard={onBack}
 				onSave={handleLeaveAndSave}
-				isSaving={isSaving}
+				isSaving={isSaving || isRedirecting}
+				redirectOtherPageLabel={redirectLabel}
+			/>
+			<ArtworkRedirectModal
+				open={isRedirectModalOpen}
+				onOpenChange={setIsRedirectModalOpen}
+				otherPageLabel={otherPageLabel}
+				onLeave={onBack}
+				onRedirect={() => {
+					setIsRedirecting(true);
+					router.push(otherPageRoute);
+				}}
+				isNavigating={isRedirecting}
 			/>
 		</DesktopContainer>
 	);

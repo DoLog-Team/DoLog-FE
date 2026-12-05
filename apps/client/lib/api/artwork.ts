@@ -28,6 +28,18 @@ export async function getMainArtworks(): Promise<ArtworkItem[]> {
 	}
 }
 
+// 최근 30일간 고유 조회수 상위 10개 — 메인페이지 "인기 작품" 섹션의 후보군
+export async function getPopularArtworks(): Promise<ArtworkItem[]> {
+	try {
+		const data = await apiClient<ArtworkItem[] | null>("/artworks/popular", {
+			cache: "no-store",
+		});
+		return Array.isArray(data) ? data : [];
+	} catch {
+		return [];
+	}
+}
+
 /************************
  * [SC02] 전시물 목록 조회
  * GET exhibitions/{id}/artworks

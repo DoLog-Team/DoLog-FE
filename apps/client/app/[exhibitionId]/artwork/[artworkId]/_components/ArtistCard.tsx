@@ -94,7 +94,7 @@ export function ArtistCard({ author, profileHref }: ArtistCardProps) {
 
 				<Link href={profileHref} className="pt-5">
 					<Button
-						variant="outline"
+						variant="main"
 						size="sm"
 						className="w-full"
 						onClick={() =>

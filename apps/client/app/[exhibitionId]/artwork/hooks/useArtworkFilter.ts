@@ -7,7 +7,8 @@ export function useArtworkFilter(zones: ZoneGroup[], searchQuery: string = "") {
 
 	const categories = [
 		"전체",
-		...new Set(zones.flatMap((z) => z.categories.map((c) => c.categoryName))),
+		// 이름이 비어 있는 카테고리는 칩으로 만들지 않는다
+		...new Set(zones.flatMap((z) => z.categories.map((c) => c.categoryName)).filter(Boolean)),
 	];
 	const filteredZones = useMemo(
 		() =>

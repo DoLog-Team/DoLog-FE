@@ -21,6 +21,7 @@ export default function ArtworksClient({ artworks }: ArtworksClientProps) {
 	const [selectedUniv, setSelectedUniv] = useState<string | null>(null);
 	const [selectedDept, setSelectedDept] = useState<string | null>(null);
 	const [selectedType, setSelectedType] = useState<string | null>(null);
+	const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
 	const univs = [...new Set(artworks.map((a) => a.univName).filter(Boolean))] as string[];
 	const depts = [...new Set(artworks.map((a) => a.deptName).filter(Boolean))] as string[];
@@ -32,18 +33,20 @@ export default function ArtworksClient({ artworks }: ArtworksClientProps) {
 				.map((t) => EXHIBITION_TYPE_LABEL[t] ?? t),
 		),
 	];
+	const categories = [...new Set(artworks.map((a) => a.category).filter(Boolean))] as string[];
 
 	const filtered = artworks.filter((item) => {
 		const matchUniv = !selectedUniv || item.univName === selectedUniv;
 		const matchDept = !selectedDept || item.deptName === selectedDept;
 		const typeLabel = EXHIBITION_TYPE_LABEL[item.exhibitionType ?? ""] ?? item.exhibitionType;
 		const matchType = !selectedType || typeLabel === selectedType;
+		const matchCategory = !selectedCategory || item.category === selectedCategory;
 		const q = searchQuery.toLowerCase();
 		const matchSearch =
 			!searchQuery ||
 			item.title.toLowerCase().includes(q) ||
 			(item.author ?? "").toLowerCase().includes(q);
-		return matchUniv && matchDept && matchType && matchSearch;
+		return matchUniv && matchDept && matchType && matchCategory && matchSearch;
 	});
 
 	return (
@@ -84,6 +87,20 @@ export default function ArtworksClient({ artworks }: ArtworksClientProps) {
 						setSelectedType(val);
 						if (val)
 							track("Filter Selected", { filter_type: "type", value: val, page: "artworks_list" });
+					}}
+				/>
+				<FilterChip
+					label="카테고리"
+					options={categories}
+					selected={selectedCategory}
+					onSelect={(val) => {
+						setSelectedCategory(val);
+						if (val)
+							track("Filter Selected", {
+								filter_type: "category",
+								value: val,
+								page: "artworks_list",
+							});
 					}}
 				/>
 			</CollapsingHeader>
