@@ -1,5 +1,6 @@
 export const navigatorStyles = {
-	wrapper: "flex items-center justify-between py-[10px] w-full",
+	// 호버 배경은 위아래 구분선 폭에 맞춤
+	wrapper: "flex items-center justify-between py-[10px] w-full hover-row",
 
 	left: "text-body2-bold text-strong",
 

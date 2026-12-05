@@ -35,7 +35,7 @@ function ArtworkNavItem({ artwork, direction, href }: ArtworkNavItemProps) {
 				})
 			}
 		>
-			<div className="flex items-center justify-between py-2.5 gap-4">
+			<div className="flex items-center justify-between py-2.5 gap-4 hover-row">
 				<div className="flex items-center gap-2 flex-1 min-w-0">
 					{artwork.mainImage ? (
 						<div className="w-20 h-11.25 shrink-0 relative overflow-hidden">

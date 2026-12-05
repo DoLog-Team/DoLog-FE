@@ -159,7 +159,7 @@ export const TermsAgreementForm = ({ promotion, onSaved }: TermsAgreementFormPro
 									target="_blank"
 									rel="noopener noreferrer"
 									aria-label={`${title} 보기`}
-									className="shrink-0"
+									className="hover-text-button shrink-0"
 								>
 									<ViewLabel />
 								</a>
@@ -169,7 +169,7 @@ export const TermsAgreementForm = ({ promotion, onSaved }: TermsAgreementFormPro
 									type="button"
 									onClick={() => setOpenedModal(view)}
 									aria-label={`${title} 보기`}
-									className="shrink-0 cursor-pointer"
+									className="hover-text-button shrink-0 cursor-pointer"
 								>
 									<ViewLabel />
 								</button>

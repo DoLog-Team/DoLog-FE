@@ -16,7 +16,7 @@ import { SECTION_TITLE_CLASS } from "../SectionHeader";
 
 const SUB_TITLE_CLASS = "px-0.5 text-body1-bold text-strong min-[721px]:text-head3";
 const TEXT_LINK_CLASS =
-	"shrink-0 cursor-pointer px-0.5 text-body2 text-lightest underline min-[721px]:text-body1";
+	"hover-text-button shrink-0 cursor-pointer px-0.5 text-body2 text-lightest underline min-[721px]:text-body1";
 
 type ViewableDocument = "contentPromotion" | "marketing";
 

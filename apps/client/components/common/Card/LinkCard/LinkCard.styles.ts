@@ -10,4 +10,6 @@ export const linkCardStyles = {
 	valueBox: "flex-1 min-w-0",
 
 	value: "block w-full px-[2px] text-[14px] text-body2 text-light truncate",
+	// 링크일 때만 — 호버 시 글자 어둡게
+	link: "hover:text-strong",
 };

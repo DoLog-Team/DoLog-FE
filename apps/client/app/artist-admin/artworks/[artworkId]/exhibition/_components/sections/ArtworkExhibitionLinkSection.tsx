@@ -63,7 +63,7 @@ export const ArtworkExhibitionLinkSection = ({
 					<button
 						type="button"
 						onClick={() => setIsCancelModalOpen(true)}
-						className="w-fit text-body2-bold text-error underline cursor-pointer"
+						className="hover-text-button w-fit text-body2-bold text-error underline cursor-pointer"
 					>
 						출품 취소하기
 					</button>

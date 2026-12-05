@@ -19,7 +19,12 @@ export function ShareButton() {
 	};
 
 	return (
-		<button type="button" onClick={handleShare} aria-label="공유하기" className="cursor-pointer">
+		<button
+			type="button"
+			onClick={handleShare}
+			aria-label="공유하기"
+			className="hover-circle cursor-pointer"
+		>
 			<Image
 				src="/icons/share.svg"
 				alt=""

@@ -26,7 +26,7 @@ export default function ExhibitionCard({
 			className={
 				isHidden
 					? "flex gap-4 cursor-default min-[721px]:flex-col min-[721px]:gap-3"
-					: "group flex gap-4 min-[721px]:flex-col min-[721px]:gap-3"
+					: "group hover-lift flex gap-4 min-[721px]:flex-col min-[721px]:gap-3"
 			}
 			onClick={
 				isHidden

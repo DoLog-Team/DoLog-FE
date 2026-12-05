@@ -176,7 +176,7 @@ export const AdminSelectableList = <T extends { id: Id }, Id extends string | nu
 						</thead>
 						<tbody>
 							{pageItems.map((item) => (
-								<tr key={item.id}>
+								<tr key={item.id} className="hover-row">
 									<td className={CELL_CLASS}>
 										<Checkbox
 											checked={selection.isSelected(item.id)}
