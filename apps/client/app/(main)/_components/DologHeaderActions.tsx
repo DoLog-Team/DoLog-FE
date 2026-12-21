@@ -25,7 +25,7 @@ interface DologHeaderActionsProps {
 
 /**
  * 두록 헤더 오른쪽 영역 — 로그인 상태와 헤더 종류에 따라 바뀜
- * 비로그인: (홈) 전시 개설 문의 + 로그인 / (상세) 공유 + 로그인
+ * 비로그인: (홈) 전시 개설 문의 + 작품 등록 / (상세) 공유 + 로그인
  * 로그인: (상세만) 공유 + 알림 + 프로필 메뉴
  */
 export function DologHeaderActions({ role, variant, page }: DologHeaderActionsProps) {
@@ -45,6 +45,8 @@ const GuestActions = ({ showInquiry, page }: { showInquiry: boolean; page: strin
 	const handleInquiryClick = () => track("Button Clicked", { button: "전시 개설 문의", page });
 	// 로그인 후 지금 보던 화면으로 돌아온다
 	const loginHref = withLoginRedirect(ARTIST_LOGIN_HREF, usePathname());
+	// 홈은 작품을 등록하러 온 사용자가 바로 시작하도록 같은 로그인 버튼을 '작품 등록'으로 보여준다
+	const loginLabel = showInquiry ? "작품 등록" : null;
 
 	return (
 		<>
@@ -64,7 +66,7 @@ const GuestActions = ({ showInquiry, page }: { showInquiry: boolean; page: strin
 				href={loginHref}
 				className="text-body2-bold text-light hover:text-strong min-[721px]:hidden"
 			>
-				로그인
+				{loginLabel ?? "로그인"}
 			</Link>
 
 			{showInquiry && (
@@ -88,7 +90,7 @@ const GuestActions = ({ showInquiry, page }: { showInquiry: boolean; page: strin
 					"hidden text-body2-bold min-[721px]:inline-flex",
 				)}
 			>
-				로그인하기
+				{loginLabel ?? "로그인하기"}
 			</Link>
 		</>
 	);
