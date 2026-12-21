@@ -27,3 +27,6 @@ Thumbs.db
 .ai/
 /info/
 info/
+
+# Claude Code 로컬 설정
+.claude/
