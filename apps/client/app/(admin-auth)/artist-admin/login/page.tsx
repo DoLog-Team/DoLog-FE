@@ -21,11 +21,11 @@ export default async function ArtistAdminLoginPage({ searchParams }: ArtistAdmin
 		<>
 			<header className="flex w-full flex-col items-center gap-10 text-center">
 				<h1 className="font-bold text-[24px] text-strong leading-8 tracking-[-0.02em] min-[721px]:text-[32px] min-[721px]:leading-10.5">
-					쉽게 가입하고
+					내 작품을
 					<br />
-					간편하게 로그인해요
+					무료로 등록해 보세요
 				</h1>
-				<p className="text-body1 text-lighter">함께 만들어가는 졸업전시, 두록</p>
+				<p className="text-body1 text-lighter">간편 로그인으로 1분 안에 시작해요</p>
 			</header>
 
 			<SocialLoginActions redirect={toSafeRedirect(redirect)} hasError={Boolean(error)} />
