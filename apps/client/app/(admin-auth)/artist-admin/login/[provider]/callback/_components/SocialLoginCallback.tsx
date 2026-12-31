@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Spinner } from "@/components/common/Spinner/Spinner";
+import { trackOAuthSucceeded } from "@/lib/analytics/loginFlow";
 import { loginArtistSocial, type SocialLoginFailure } from "@/lib/api/auth";
 import { notifyAuthChange } from "@/lib/auth/useAuthRole";
 import { fillProfileNameFromSocial, keepSocialNameForTerms } from "../../../_lib/fillSocialName";
@@ -54,6 +55,7 @@ export const SocialLoginCallback = ({ provider }: SocialLoginCallbackProps) => {
 		}).then(async (result) => {
 			if (!result.ok) return fail(result.reason);
 			notifyAuthChange();
+			trackOAuthSucceeded(provider, result.data);
 
 			// 첫 가입이면 구글에서 받아온 이름을 국문 성명에 넣어 둔다 (비어 있을 때만)
 			if (provider === "google" && (result.data.isFirstLogin || result.data.needsTermsAgreement)) {

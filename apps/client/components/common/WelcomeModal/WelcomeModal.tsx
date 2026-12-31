@@ -6,6 +6,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components/common/Modal/Modal";
+import { trackLoginFlow } from "@/lib/analytics/loginFlow";
 
 const WELCOME_KEY = "dolog_welcome_modal";
 
@@ -25,9 +26,15 @@ export const WelcomeModal = () => {
 		if (sessionStorage.getItem(WELCOME_KEY) === null) return;
 		sessionStorage.removeItem(WELCOME_KEY);
 		setOpen(true);
+		trackLoginFlow("Welcome Modal Viewed");
 	}, []);
 
 	const close = () => setOpen(false);
+
+	const goToMyPage = () => {
+		trackLoginFlow("Welcome My Page Clicked");
+		router.push(ARTIST_ADMIN_HOME);
+	};
 
 	return (
 		<Modal
@@ -41,7 +48,7 @@ export const WelcomeModal = () => {
 				{
 					text: "마이 페이지로 이동",
 					variant: "primary",
-					onClick: () => router.push(ARTIST_ADMIN_HOME),
+					onClick: goToMyPage,
 				},
 			]}
 		/>

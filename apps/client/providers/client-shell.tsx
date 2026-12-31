@@ -1,5 +1,6 @@
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { AmplitudeProvider } from "@/providers/amplitude-provider";
+import { AmplitudeInit } from "@/providers/amplitude-init";
+import { VisitTracker } from "@/providers/visit-tracker";
 
 export function ClientShell({ children }: { children: React.ReactNode }) {
 	return (
@@ -7,18 +8,18 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
 			{process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
 				<GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
 			)}
-			<AmplitudeProvider>
-				<main
-					className="
-					w-full
-					min-h-dvh
-					relative
-					flex flex-col
-					"
-				>
-					{children}
-				</main>
-			</AmplitudeProvider>
+			<AmplitudeInit />
+			<VisitTracker />
+			<main
+				className="
+				w-full
+				min-h-dvh
+				relative
+				flex flex-col
+				"
+			>
+				{children}
+			</main>
 		</>
 	);
 }

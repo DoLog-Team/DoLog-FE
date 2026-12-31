@@ -9,6 +9,7 @@ import {
 	getMyProfile,
 	getMyTermsAgreement,
 } from "./_api/getMyPage";
+import { MyPageViewTracker } from "./_components/MyPageViewTracker";
 import { AccountSection } from "./_components/sections/AccountSection";
 import { MyArtworkSection } from "./_components/sections/MyArtworkSection";
 import { MyExhibitionSection } from "./_components/sections/MyExhibitionSection";
@@ -37,6 +38,7 @@ export default async function ArtistPage() {
 
 	return (
 		<>
+			<MyPageViewTracker />
 			{profile && (
 				<>
 					<ProfileSection profile={profile} />
