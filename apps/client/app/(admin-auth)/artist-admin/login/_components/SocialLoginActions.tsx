@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Modal } from "@/components/common/Modal/Modal";
-import { startSocialLogin } from "../_lib/socialLogin";
+import { trackBeforeLeave } from "@/lib/amplitude";
+import { type SocialProvider, startSocialLogin } from "../_lib/socialLogin";
 import { SocialLoginButton } from "./SocialLoginButton";
 
 type SocialLoginActionsProps = {
@@ -15,6 +16,17 @@ type SocialLoginActionsProps = {
 export const SocialLoginActions = ({ redirect, hasError = false }: SocialLoginActionsProps) => {
 	const router = useRouter();
 	const [isFailed, setIsFailed] = useState(hasError);
+	// 이벤트를 보내는 동안 다시 눌러 두 번 시작하지 않도록 막는다
+	const isStartingRef = useRef(false);
+
+	const handleLogin = async (provider: SocialProvider) => {
+		if (isStartingRef.current) return;
+		isStartingRef.current = true;
+		await trackBeforeLeave("OAuth Started", { provider });
+		startSocialLogin(provider, redirect);
+		// 뒤로 가기로 돌아왔을 때 다시 누를 수 있게 되돌린다
+		isStartingRef.current = false;
+	};
 
 	const closeFailureModal = () => {
 		setIsFailed(false);
@@ -26,8 +38,8 @@ export const SocialLoginActions = ({ redirect, hasError = false }: SocialLoginAc
 	return (
 		<>
 			<div className="flex w-full flex-col gap-4">
-				<SocialLoginButton provider="kakao" onClick={() => startSocialLogin("kakao", redirect)} />
-				<SocialLoginButton provider="google" onClick={() => startSocialLogin("google", redirect)} />
+				<SocialLoginButton provider="kakao" onClick={() => handleLogin("kakao")} />
+				<SocialLoginButton provider="google" onClick={() => handleLogin("google")} />
 			</div>
 
 			<Modal

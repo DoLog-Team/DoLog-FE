@@ -43,6 +43,10 @@ export function DologHeaderActions({ role, variant, page }: DologHeaderActionsPr
 
 const GuestActions = ({ showInquiry, page }: { showInquiry: boolean; page: string }) => {
 	const handleInquiryClick = () => track("Button Clicked", { button: "전시 개설 문의", page });
+	// 전시·작품 상세 헤더의 로그인 버튼은 제외하고 홈 헤더만 기록한다
+	const handleLoginClick = () => {
+		if (showInquiry) track("Home Login Clicked", { page });
+	};
 	// 로그인 후 지금 보던 화면으로 돌아온다
 	const loginHref = withLoginRedirect(ARTIST_LOGIN_HREF, usePathname());
 	// 홈은 작품을 등록하러 온 사용자가 바로 시작하도록 같은 로그인 버튼을 '작품 등록'으로 보여준다
@@ -64,6 +68,7 @@ const GuestActions = ({ showInquiry, page }: { showInquiry: boolean; page: strin
 			)}
 			<Link
 				href={loginHref}
+				onClick={handleLoginClick}
 				className="text-body2-bold text-light hover:text-strong min-[721px]:hidden"
 			>
 				{loginLabel ?? "로그인"}
@@ -85,6 +90,7 @@ const GuestActions = ({ showInquiry, page }: { showInquiry: boolean; page: strin
 			)}
 			<Link
 				href={loginHref}
+				onClick={handleLoginClick}
 				className={cn(
 					buttonVariants({ variant: "assistive", size: "sm" }),
 					"hidden text-body2-bold min-[721px]:inline-flex",
