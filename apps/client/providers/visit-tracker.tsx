@@ -2,13 +2,20 @@
 
 import { Identify } from "@amplitude/analytics-browser";
 import { useEffect } from "react";
-import { amplitude, initAmplitude, track } from "@/lib/amplitude";
+import { amplitude, isOAuthReferrer, track } from "@/lib/amplitude";
+import { readAuthRole } from "@/lib/auth/useAuthRole";
 
 const VISIT_KEY = "dolog_v";
 
 interface VisitStore {
 	count: number;
 	first: string;
+}
+
+// 소셜 로그인 콜백으로 열린 페이지인지 — 로그인하고 돌아온 것은 새 방문이 아니다
+function isOAuthReturn() {
+	const [navigation] = performance.getEntriesByType("navigation");
+	return /\/artist-admin\/login\/[^/]+\/callback/.test(navigation?.name ?? "");
 }
 
 function classifyTrafficSource(referrer: string, search: string): string {
@@ -33,16 +40,17 @@ function classifyTrafficSource(referrer: string, search: string): string {
 	return "Unknown";
 }
 
-export function AmplitudeProvider({ children }: { children: React.ReactNode }) {
+// 방문 횟수·유입 경로 집계 (초기화는 AmplitudeInit)
+export function VisitTracker() {
 	useEffect(() => {
-		initAmplitude();
-
 		/**
 		 * 유저 데이터 | 재방문율 계산을 위함
 		 * : device_id 기반 재방문 유저 트래킹 구현
 		 */
 		const now = new Date().toISOString();
 		const raw = localStorage.getItem(VISIT_KEY);
+		// 로그인 화면으로 바로 들어온 첫 방문자는 아직 집계 전이라 그대로 기록한다
+		if (raw && isOAuthReturn()) return;
 		const store: VisitStore = raw ? JSON.parse(raw) : { count: 0, first: now };
 		store.count += 1;
 		localStorage.setItem(VISIT_KEY, JSON.stringify(store));
@@ -59,7 +67,7 @@ export function AmplitudeProvider({ children }: { children: React.ReactNode }) {
 		/**
 		 * 유입 경로 트래킹
 		 */
-		const referrer = document.referrer;
+		const referrer = isOAuthReferrer(document.referrer) ? "" : document.referrer;
 		const search = window.location.search;
 		const params = new URLSearchParams(search);
 		const trafficSource = classifyTrafficSource(referrer, search);
@@ -74,8 +82,9 @@ export function AmplitudeProvider({ children }: { children: React.ReactNode }) {
 			landing_page: window.location.href, // 랜딩 페이지 URL
 			entry_time: now, // 유입 시각
 			is_new_user: isNew,
+			login_status: readAuthRole(), // guest | artist | admin
 		});
 	}, []);
 
-	return <>{children}</>;
+	return null;
 }

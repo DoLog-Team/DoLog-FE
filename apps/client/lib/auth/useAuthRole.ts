@@ -19,7 +19,8 @@ const ROLE_MAP: Record<string, AccountRole> = {
 	EXHIBITION_ADMIN: "admin",
 };
 
-function readRole(): AuthRole {
+// 렌더링과 무관하게 지금 상태만 필요할 때 사용 (브라우저 전용)
+export function readAuthRole(): AuthRole {
 	const value = document.cookie
 		.split("; ")
 		.find((cookie) => cookie.startsWith(`${ROLE_COOKIE}=`))
@@ -39,5 +40,5 @@ function subscribe(onChange: () => void) {
 
 // 서버 렌더링 중에는 쿠키를 읽지 않아 null(확인 전) — 화면에서 잘못된 버튼이 잠깐 보이지 않게 비워 둔다
 export function useAuthRole(): AuthRole | null {
-	return useSyncExternalStore(subscribe, readRole, () => null);
+	return useSyncExternalStore(subscribe, readAuthRole, () => null);
 }

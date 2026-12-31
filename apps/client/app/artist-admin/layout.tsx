@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { REFRESH_TOKEN_COOKIE, ROLE_COOKIE } from "@/lib/auth/session";
 import { withLoginRedirect } from "@/lib/utils/loginHref";
+import { AmplitudeInit } from "@/providers/amplitude-init";
 import { ThemeProvider } from "@/providers/theme-providers";
 
 const ARTIST_ROLE = "ARTIST_ADMIN";
@@ -17,6 +18,7 @@ export default async function ArtistAdminRootLayout({ children }: { children: Re
 
 	return (
 		<ThemeProvider attribute="class" forcedTheme="light" enableColorScheme={true}>
+			<AmplitudeInit />
 			{children}
 		</ThemeProvider>
 	);
